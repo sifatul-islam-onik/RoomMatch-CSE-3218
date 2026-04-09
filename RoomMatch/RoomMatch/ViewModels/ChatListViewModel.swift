@@ -1,23 +1,33 @@
 import Foundation
 import Combine
+import FirebaseFirestore
 
 @MainActor
 final class ChatListViewModel: ObservableObject {
-    @Published var conversations: [AppUser] = []
+    @Published var conversations: [Conversation] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+    
+    private var listener: ListenerRegistration?
 
-    func loadConversations(currentUserId: String) async {
+    func loadConversations(currentUserId: String) {
         isLoading = true
         errorMessage = nil
-        do {
-            // For now, fetch all users as potential conversations.
-            // In a real app, this would fetch from a 'recent_chats' collection.
-            let allUsers = try await FirebaseService.shared.fetchAllUsers()
-            self.conversations = allUsers.filter { $0.id != currentUserId }
-        } catch {
-            errorMessage = error.localizedDescription
+        
+        listener?.remove()
+        listener = FirebaseService.shared.listenToConversations(userId: currentUserId) { [weak self] convos in
+            Task { @MainActor in
+                self?.conversations = convos
+                self?.isLoading = false
+            }
         }
-        isLoading = false
+    }
+    
+    func stopListening() {
+        listener?.remove()
+    }
+    
+    deinit {
+        listener?.remove()
     }
 }

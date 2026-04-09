@@ -10,9 +10,19 @@ final class ChatViewModel: ObservableObject {
 
     private var listener: ListenerRegistration?
     private(set) var chatId: String = ""
+    private var otherUserId: String = ""
+    private var otherUserName: String = ""
 
-    func startChat(currentUserId: String, otherUserId: String) {
+    func startChat(currentUserId: String, otherUserId: String, otherUserName: String) {
+        self.otherUserId = otherUserId
+        self.otherUserName = otherUserName
         chatId = FirebaseService.shared.chatId(userA: currentUserId, userB: otherUserId)
+        
+        // Reset unread count for current user
+        Task {
+            await FirebaseService.shared.markAsRead(chatId: chatId, userId: currentUserId)
+        }
+        
         listener = FirebaseService.shared.listenToMessages(chatId: chatId) { [weak self] msgs in
             Task { @MainActor in
                 self?.messages = msgs
@@ -27,7 +37,12 @@ final class ChatViewModel: ObservableObject {
 
         let message = Message(senderId: senderId, senderName: senderName, text: text)
         do {
-            try await FirebaseService.shared.sendMessage(message, chatId: chatId)
+            try await FirebaseService.shared.sendMessage(
+                message, 
+                chatId: chatId, 
+                recipientId: otherUserId, 
+                recipientName: otherUserName
+            )
         } catch {
             print("Send error: \(error)")
         }
