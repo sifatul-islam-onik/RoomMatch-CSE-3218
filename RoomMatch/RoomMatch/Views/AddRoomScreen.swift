@@ -16,7 +16,11 @@ struct AddRoomScreen: View {
                 VStack(spacing: 20) {
                     // Map tap to pin
                     ZStack {
-                        MapPicker(selection: $viewModel.selectedCoordinate)
+                        MapPicker(
+                            selection: $viewModel.selectedCoordinate,
+                            initialZoomDelta: 0.02,
+                            focusZoomDelta: 0.008
+                        )
                             .frame(height: 240)
                         
                         VStack {
@@ -51,8 +55,8 @@ struct AddRoomScreen: View {
 
                     // Form fields
                     VStack(spacing: 14) {
-                        RMTextField(label: "Room Title", text: $viewModel.title, icon: "house")
-                        RMTextField(label: "Monthly Price ($)", text: $viewModel.price, icon: "dollarsign.circle", keyboard: .decimalPad)
+                        RMTextField(label: "Room Address", text: $viewModel.title, icon: "house")
+                        RMTextField(label: "Monthly Rent (৳)", text: $viewModel.price, icon: "dollarsign.circle", keyboard: .decimalPad)
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: $viewModel.description)
                                 .frame(minHeight: 100)
@@ -76,7 +80,7 @@ struct AddRoomScreen: View {
                     Button {
                         Task {
                             guard let user = authViewModel.currentUser else { return }
-                            await viewModel.saveRoom(ownerId: user.id, ownerName: user.name)
+                            await viewModel.saveRoom(ownerId: user.id, ownerName: user.name, ownerGender: user.gender)
                         }
                     } label: {
                         HStack {

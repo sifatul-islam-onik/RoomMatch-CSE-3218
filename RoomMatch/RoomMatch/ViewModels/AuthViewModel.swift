@@ -6,6 +6,7 @@ import Combine
 final class AuthViewModel: ObservableObject {
     @Published var currentUser: AppUser?
     @Published var isLoading = true
+    @Published var isAuthenticating = false
     @Published var errorMessage: String?
     /// True when Firebase Auth is signed in but no Firestore profile exists yet
     @Published var needsProfileSetup = false
@@ -56,6 +57,10 @@ final class AuthViewModel: ObservableObject {
     }
 
     func signIn(email: String, password: String) async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+
         errorMessage = nil
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -69,6 +74,10 @@ final class AuthViewModel: ObservableObject {
     }
 
     func signUp(email: String, password: String, user: AppUser) async {
+        guard !isAuthenticating else { return }
+        isAuthenticating = true
+        defer { isAuthenticating = false }
+
         errorMessage = nil
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)

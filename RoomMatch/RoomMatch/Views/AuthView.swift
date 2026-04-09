@@ -8,9 +8,8 @@ struct AuthView: View {
     @State private var name = ""
     @State private var age = ""
     @State private var gender = "Male"
-    @State private var isLoading = false
 
-    let genders = ["Male", "Female", "Non-binary", "Prefer not to say"]
+    let genders = ["Male", "Female"]
 
     var body: some View {
         ScrollView {
@@ -79,11 +78,14 @@ struct AuthView: View {
                     Button {
                         Task { await handleAction() }
                     } label: {
-                        HStack {
-                            if authViewModel.isLoading {
-                                ProgressView().tint(.white)
+                        HStack(spacing: 10) {
+                            if authViewModel.isAuthenticating {
+                                AuthButtonLoadingDots()
                             }
-                            Text(isLogin ? "Sign In" : "Create Account")
+
+                            Text(authViewModel.isAuthenticating
+                                 ? (isLogin ? "Signing In..." : "Creating Account...")
+                                 : (isLogin ? "Sign In" : "Create Account"))
                                 .font(.headline)
                                 .foregroundColor(.white)
                         }
@@ -91,8 +93,9 @@ struct AuthView: View {
                         .padding()
                         .background(LinearGradient(colors: [.indigo, .purple], startPoint: .leading, endPoint: .trailing))
                         .cornerRadius(14)
+                        .animation(.easeInOut(duration: 0.2), value: authViewModel.isAuthenticating)
                     }
-                    .disabled(authViewModel.isLoading)
+                    .disabled(authViewModel.isAuthenticating)
                 }
                 .padding(24)
             }
@@ -111,6 +114,31 @@ struct AuthView: View {
             let newUser = AppUser(name: name, age: ageInt, gender: gender)
             await authViewModel.signUp(email: email, password: password, user: newUser)
         }
+    }
+}
+
+private struct AuthButtonLoadingDots: View {
+    @State private var animate = false
+
+    var body: some View {
+        HStack(spacing: 5) {
+            ForEach(0..<3, id: \.self) { index in
+                Circle()
+                    .fill(Color.white.opacity(0.95))
+                    .frame(width: 6, height: 6)
+                    .scaleEffect(animate ? 0.65 : 1)
+                    .opacity(animate ? 0.45 : 1)
+                    .animation(
+                        .easeInOut(duration: 0.55)
+                            .repeatForever(autoreverses: true)
+                            .delay(Double(index) * 0.12),
+                        value: animate
+                    )
+            }
+        }
+        .onAppear { animate = true }
+        .onDisappear { animate = false }
+        .frame(width: 26, height: 12)
     }
 }
 

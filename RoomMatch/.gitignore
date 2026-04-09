@@ -49,3 +49,6 @@ fastlane/test_output
 # macOS
 #
 .DS_Store
+
+# Secrets — API keys, never commit
+**/Secrets.xcconfig

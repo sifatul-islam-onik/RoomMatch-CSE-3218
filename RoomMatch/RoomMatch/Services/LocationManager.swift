@@ -1,6 +1,8 @@
 import Foundation
 import CoreLocation
 import Combine
+import MapKit
+import SwiftUI
 
 final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     static let shared = LocationManager()
@@ -8,6 +10,8 @@ final class LocationManager: NSObject, ObservableObject, CLLocationManagerDelega
     private let manager = CLLocationManager()
 
     @Published var userLocation: CLLocationCoordinate2D?
+    @Published var searchCenter: CLLocationCoordinate2D?
+    @Published var lastMapPosition: MapCameraPosition?
     @Published var authorizationStatus: CLAuthorizationStatus = .notDetermined
 
     override init() {

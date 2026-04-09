@@ -7,6 +7,7 @@ struct RoomMatchApp: App {
 
     init() {
         FirebaseApp.configure()
+        FirebaseService.shared.configureNetworkAwareness()
     }
 
     var body: some Scene {
@@ -42,9 +43,9 @@ struct CompleteProfileView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var name = ""
     @State private var age = ""
-    @State private var gender = "Prefer not to say"
+    @State private var gender = "Male"
 
-    let genders = ["Male", "Female", "Non-binary", "Prefer not to say"]
+    let genders = ["Male", "Female"]
 
     var body: some View {
         NavigationStack {

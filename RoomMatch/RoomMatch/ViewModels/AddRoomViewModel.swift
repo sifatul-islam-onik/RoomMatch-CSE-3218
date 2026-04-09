@@ -16,7 +16,7 @@ final class AddRoomViewModel: ObservableObject {
         !title.isEmpty && !price.isEmpty && selectedCoordinate != nil && Double(price) != nil
     }
 
-    func saveRoom(ownerId: String, ownerName: String) async {
+    func saveRoom(ownerId: String, ownerName: String, ownerGender: String) async {
         guard let coordinate = selectedCoordinate, let priceVal = Double(price) else { return }
         isLoading = true
         errorMessage = nil
@@ -28,7 +28,8 @@ final class AddRoomViewModel: ObservableObject {
             price: priceVal,
             description: description,
             ownerId: ownerId,
-            ownerName: ownerName
+            ownerName: ownerName,
+            ownerGender: ownerGender
         )
 
         do {

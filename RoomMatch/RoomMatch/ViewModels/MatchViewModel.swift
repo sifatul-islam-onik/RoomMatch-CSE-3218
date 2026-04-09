@@ -11,7 +11,11 @@ final class MatchViewModel: ObservableObject {
         isLoading = true
         do {
             let allUsers = try await FirebaseService.shared.fetchAllUsers()
-            matches = MatchingService.match(currentUser: user, candidates: allUsers)
+            matches = MatchingService.match(
+                currentUser: user,
+                candidates: allUsers,
+                matchingCenter: LocationManager.shared.searchCenter
+            )
         } catch {
             errorMessage = error.localizedDescription
         }

@@ -12,7 +12,7 @@ enum CleanlinessLevel: String, Codable, CaseIterable {
     case high = "High"
 }
 
-struct AppUser: Identifiable, Codable, Equatable {
+struct AppUser: Identifiable, Codable, Equatable, Hashable {
     var id: String
     var name: String
     var age: Int
@@ -30,7 +30,7 @@ struct AppUser: Identifiable, Codable, Equatable {
         id: String = UUID().uuidString,
         name: String = "",
         age: Int = 18,
-        gender: String = "Prefer not to say",
+        gender: String = "Male",
         budget: Double = 500,
         latitude: Double = 0,
         longitude: Double = 0,

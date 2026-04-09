@@ -10,6 +10,7 @@ struct Room: Identifiable, Codable, Equatable {
     var description: String
     var ownerId: String
     var ownerName: String
+    var ownerGender: String
     var createdAt: Date
 
     init(
@@ -21,6 +22,7 @@ struct Room: Identifiable, Codable, Equatable {
         description: String = "",
         ownerId: String = "",
         ownerName: String = "",
+        ownerGender: String = "Male",
         createdAt: Date = Date()
     ) {
         self.id = id
@@ -31,6 +33,7 @@ struct Room: Identifiable, Codable, Equatable {
         self.description = description
         self.ownerId = ownerId
         self.ownerName = ownerName
+        self.ownerGender = ownerGender
         self.createdAt = createdAt
     }
 
@@ -48,6 +51,7 @@ struct Room: Identifiable, Codable, Equatable {
             "description": description,
             "ownerId": ownerId,
             "ownerName": ownerName,
+            "ownerGender": ownerGender,
             "createdAt": createdAt.timeIntervalSince1970
         ]
     }
@@ -74,6 +78,7 @@ struct Room: Identifiable, Codable, Equatable {
             description: description,
             ownerId: ownerId,
             ownerName: dict["ownerName"] as? String ?? "Unknown",
+            ownerGender: dict["ownerGender"] as? String ?? "Male",
             createdAt: Date(timeIntervalSince1970: timestamp)
         )
     }
