@@ -25,6 +25,8 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
     var smoking: Bool
     var pets: Bool
     var bio: String
+    var profileImageUrl: String?
+    var profileImageFileId: String?
 
     init(
         id: String = UUID().uuidString,
@@ -38,7 +40,9 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
         cleanliness: CleanlinessLevel = .medium,
         smoking: Bool = false,
         pets: Bool = false,
-        bio: String = ""
+        bio: String = "",
+        profileImageUrl: String? = nil,
+        profileImageFileId: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -52,10 +56,12 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
         self.smoking = smoking
         self.pets = pets
         self.bio = bio
+        self.profileImageUrl = profileImageUrl
+        self.profileImageFileId = profileImageFileId
     }
 
     var dictionary: [String: Any] {
-        return [
+        var dict: [String: Any] = [
             "id": id,
             "name": name,
             "age": age,
@@ -69,6 +75,13 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
             "pets": pets,
             "bio": bio
         ]
+        if let profileImageUrl = profileImageUrl {
+            dict["profileImageUrl"] = profileImageUrl
+        }
+        if let profileImageFileId = profileImageFileId {
+            dict["profileImageFileId"] = profileImageFileId
+        }
+        return dict
     }
 
     static func from(_ dict: [String: Any]) -> AppUser? {
@@ -100,7 +113,9 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
             cleanliness: clean,
             smoking: smoking,
             pets: pets,
-            bio: dict["bio"] as? String ?? ""
+            bio: dict["bio"] as? String ?? "",
+            profileImageUrl: dict["profileImageUrl"] as? String,
+            profileImageFileId: dict["profileImageFileId"] as? String
         )
     }
 

@@ -8,12 +8,23 @@ struct ProfileHeaderView: View {
     var body: some View {
         VStack(spacing: 12) {
             ZStack {
-                Circle()
-                    .fill(Color.indigo)
+                if let profileUrl = user.profileImageUrl, let url = URL(string: profileUrl) {
+                    AsyncImage(url: url) { image in
+                        image.resizable()
+                             .scaledToFill()
+                    } placeholder: {
+                        ProgressView()
+                    }
                     .frame(width: 90, height: 90)
-                Text(user.name.prefix(1).uppercased())
-                    .font(.system(size: 40, weight: .bold))
-                    .foregroundColor(.white)
+                    .clipShape(Circle())
+                } else {
+                    Circle()
+                        .fill(Color.indigo)
+                        .frame(width: 90, height: 90)
+                    Text(user.name.prefix(1).uppercased())
+                        .font(.system(size: 40, weight: .bold))
+                        .foregroundColor(.white)
+                }
             }
             .shadow(color: .indigo.opacity(0.4), radius: 10, y: 4)
 

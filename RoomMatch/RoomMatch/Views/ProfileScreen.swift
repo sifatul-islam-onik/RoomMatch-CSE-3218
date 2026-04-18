@@ -68,12 +68,74 @@ struct EditProfileSheet: View {
     var onSave: (AppUser) async -> Void
     @Environment(\.dismiss) var dismiss
     @State private var isSaving = false
+    
+    @State private var showActionSheet = false
+    @State private var showImagePicker = false
+    @State private var imageSource: UIImagePickerController.SourceType = .photoLibrary
+    @State private var selectedImage: UIImage?
+    @State private var isUploadingImage = false
+    @State private var imageUploadError: String? = nil
+    // Track whether user picked a new image to avoid unnecessary uploads
+    @State private var hasNewImage = false
 
     let genders = ["Male", "Female"]
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Avatar") {
+                    HStack {
+                        Spacer()
+                        VStack {
+                            ZStack {
+                                if let selectedImage = selectedImage {
+                                    Image(uiImage: selectedImage)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: 80, height: 80)
+                                        .clipShape(Circle())
+                                } else if let profileUrl = user.profileImageUrl, let url = URL(string: profileUrl) {
+                                    AsyncImage(url: url) { image in
+                                        image.resizable()
+                                             .scaledToFill()
+                                    } placeholder: {
+                                        ProgressView()
+                                    }
+                                    .frame(width: 80, height: 80)
+                                    .clipShape(Circle())
+                                } else {
+                                    Circle()
+                                        .fill(Color.indigo)
+                                        .frame(width: 80, height: 80)
+                                    Text(user.name.prefix(1).uppercased())
+                                        .font(.title.bold())
+                                        .foregroundColor(.white)
+                                }
+                                
+                                if isUploadingImage {
+                                    Circle().fill(Color.black.opacity(0.5)).frame(width: 80, height: 80)
+                                    ProgressView()
+                                        .tint(.white)
+                                }
+                            }
+                            
+                            Button("Change Photo") {
+                                showActionSheet = true
+                            }
+                            .font(.caption)
+                            .disabled(isSaving)
+                            
+                            if let err = imageUploadError {
+                                Text(err)
+                                    .font(.caption2)
+                                    .foregroundColor(.red)
+                            }
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 8)
+                }
+
                 Section("Basic Info") {
                     HStack {
                         Text("Name")
@@ -125,6 +187,29 @@ struct EditProfileSheet: View {
                     Button {
                         Task {
                             isSaving = true
+                            imageUploadError = nil
+                            // Upload new image if user picked one
+                            if hasNewImage, let image = selectedImage {
+                                isUploadingImage = true
+                                do {
+                                    let oldFileId = user.profileImageFileId
+                                    let result = try await ImageKitService.shared.uploadImage(image: image)
+                                    user.profileImageUrl = result.url
+                                    user.profileImageFileId = result.fileId
+                                    // Delete old image in background (fire & forget)
+                                    if let oldId = oldFileId {
+                                        Task.detached {
+                                            try? await ImageKitService.shared.deleteImage(fileId: oldId)
+                                        }
+                                    }
+                                } catch {
+                                    imageUploadError = "Failed to upload image."
+                                    isSaving = false
+                                    isUploadingImage = false
+                                    return
+                                }
+                                isUploadingImage = false
+                            }
                             await onSave(user)
                             isSaving = false
                         }
@@ -141,6 +226,24 @@ struct EditProfileSheet: View {
                     Button("Cancel") { dismiss() }
                 }
             }
+            .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
+                Button("Camera") {
+                    imageSource = .camera
+                    showImagePicker = true
+                }
+                Button("Photo Library") {
+                    imageSource = .photoLibrary
+                    showImagePicker = true
+                }
+                Button("Cancel", role: .cancel) { }
+            }
+            .sheet(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $selectedImage, sourceType: imageSource)
+            }
+            .onChange(of: selectedImage) { newImage in
+                if newImage != nil { hasNewImage = true }
+            }
         }
     }
+    
 }

@@ -4,6 +4,7 @@ struct Conversation: Identifiable, Codable, Hashable {
     var id: String
     var participantIds: [String]
     var participantNames: [String: String]
+    var participantProfileImages: [String: String] // userId -> imageUrl
     var lastMessage: String
     var lastMessageTimestamp: Date
     var unreadCounts: [String: Int] // Map of userId to count
@@ -18,6 +19,11 @@ struct Conversation: Identifiable, Codable, Hashable {
         return participantNames[otherId] ?? "Unknown"
     }
     
+    func otherUserImageUrl(currentId: String) -> String? {
+        let otherId = otherUserId(currentId: currentId)
+        return participantProfileImages[otherId]
+    }
+    
     func unreadCount(for userId: String) -> Int {
         unreadCounts[userId] ?? 0
     }
@@ -27,6 +33,7 @@ struct Conversation: Identifiable, Codable, Hashable {
             "id": id,
             "participantIds": participantIds,
             "participantNames": participantNames,
+            "participantProfileImages": participantProfileImages,
             "lastMessage": lastMessage,
             "lastMessageTimestamp": lastMessageTimestamp.timeIntervalSince1970,
             "unreadCounts": unreadCounts
@@ -58,6 +65,7 @@ struct Conversation: Identifiable, Codable, Hashable {
             id: id,
             participantIds: participantIds,
             participantNames: participantNames,
+            participantProfileImages: dict["participantProfileImages"] as? [String: String] ?? [:],
             lastMessage: lastMessage,
             lastMessageTimestamp: Date(timeIntervalSince1970: ts),
             unreadCounts: decipheredCounts

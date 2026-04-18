@@ -4,6 +4,8 @@
 <dict>
 	<key>LOCATIONIQ_API_KEY</key>
 	<string>$(LOCATIONIQ_API_KEY)</string>
+	<key>IMAGEKIT_PRIVATE_KEY</key>
+	<string>$(IMAGEKIT_PRIVATE_KEY)</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>RoomMatch uses your location to show nearby rooms and match suggestions.</string>
 </dict>

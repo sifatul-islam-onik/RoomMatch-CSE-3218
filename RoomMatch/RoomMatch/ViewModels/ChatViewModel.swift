@@ -9,13 +9,18 @@ final class ChatViewModel: ObservableObject {
     @Published var isLoading = false
 
     private var listener: ListenerRegistration?
-    private(set) var chatId: String = ""
+    private var chatId: String = ""
     private var otherUserId: String = ""
     private var otherUserName: String = ""
+    private var senderProfileImageUrl: String? = nil
+    private var otherUserProfileImageUrl: String? = nil
 
-    func startChat(currentUserId: String, otherUserId: String, otherUserName: String) {
+    func startChat(currentUserId: String, otherUserId: String, otherUserName: String,
+                    senderProfileImageUrl: String? = nil, otherUserProfileImageUrl: String? = nil) {
         self.otherUserId = otherUserId
         self.otherUserName = otherUserName
+        self.senderProfileImageUrl = senderProfileImageUrl
+        self.otherUserProfileImageUrl = otherUserProfileImageUrl
         chatId = FirebaseService.shared.chatId(userA: currentUserId, userB: otherUserId)
         
         // Reset unread count for current user
@@ -41,7 +46,9 @@ final class ChatViewModel: ObservableObject {
                 message, 
                 chatId: chatId, 
                 recipientId: otherUserId, 
-                recipientName: otherUserName
+                recipientName: otherUserName,
+                senderProfileImageUrl: senderProfileImageUrl,
+                recipientProfileImageUrl: otherUserProfileImageUrl
             )
         } catch {
             print("Send error: \(error)")

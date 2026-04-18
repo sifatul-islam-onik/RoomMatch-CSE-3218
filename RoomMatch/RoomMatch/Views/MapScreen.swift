@@ -319,6 +319,19 @@ struct RoomDetailCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if let roomUrl = room.roomImageUrl, let url = URL(string: roomUrl) {
+                AsyncImage(url: url) { image in
+                    image.resizable()
+                         .scaledToFill()
+                } placeholder: {
+                    Rectangle().fill(Color(.systemGray5))
+                }
+                .frame(height: 140)
+                .frame(maxWidth: .infinity)
+                .clipped()
+                .cornerRadius(12)
+            }
+            
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(room.title)

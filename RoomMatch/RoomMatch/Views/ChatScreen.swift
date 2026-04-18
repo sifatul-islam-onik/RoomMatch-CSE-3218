@@ -7,6 +7,7 @@ struct ChatScreen: View {
     var otherUser: AppUser?
     var otherUserId: String
     var otherUserName: String
+    var otherUserProfileImageUrl: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,7 +66,13 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let uid = authViewModel.currentUser?.id {
-                viewModel.startChat(currentUserId: uid, otherUserId: otherUserId, otherUserName: otherUserName)
+                viewModel.startChat(
+                    currentUserId: uid,
+                    otherUserId: otherUserId,
+                    otherUserName: otherUserName,
+                    senderProfileImageUrl: authViewModel.currentUser?.profileImageUrl,
+                    otherUserProfileImageUrl: otherUserProfileImageUrl
+                )
             }
         }
         .onDisappear {

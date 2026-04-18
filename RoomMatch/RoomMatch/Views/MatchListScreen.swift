@@ -106,13 +106,24 @@ struct MatchRowView: View {
             HStack(spacing: 16) {
                 // Avatar
                 ZStack {
-                    Circle()
-                        .fill(Color.indigo)
+                    if let profileUrl = match.user.profileImageUrl, let url = URL(string: profileUrl) {
+                        AsyncImage(url: url) { image in
+                            image.resizable()
+                                 .scaledToFill()
+                        } placeholder: {
+                            ProgressView()
+                        }
                         .frame(width: 54, height: 54)
-                    
-                    Text(match.user.name.prefix(1).uppercased())
-                        .font(.title3.bold())
-                        .foregroundColor(.white)
+                        .clipShape(Circle())
+                    } else {
+                        Circle()
+                            .fill(Color.indigo)
+                            .frame(width: 54, height: 54)
+                        
+                        Text(match.user.name.prefix(1).uppercased())
+                            .font(.title3.bold())
+                            .foregroundColor(.white)
+                    }
                 }
                 .shadow(color: .indigo.opacity(0.2), radius: 4, y: 2)
 

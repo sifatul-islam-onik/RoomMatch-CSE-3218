@@ -21,9 +21,10 @@ struct ChatListScreen: View {
                         let otherUserName = conversation.otherUserName(currentId: authViewModel.currentUser?.id ?? "")
                         
                         NavigationLink(destination: ChatScreen(
-                            otherUser: nil, // We'll fetch if needed, or pass minimal info
+                            otherUser: nil,
                             otherUserId: otherUserId,
-                            otherUserName: otherUserName
+                            otherUserName: otherUserName,
+                            otherUserProfileImageUrl: conversation.otherUserImageUrl(currentId: authViewModel.currentUser?.id ?? "")
                         )) {
                             ConversationRowView(conversation: conversation, currentUserId: authViewModel.currentUser?.id ?? "")
                         }
@@ -52,13 +53,24 @@ struct ConversationRowView: View {
         HStack(spacing: 12) {
             // Avatar
             ZStack {
-                Circle()
-                    .fill(Color.indigo)
+                if let imageUrl = conversation.otherUserImageUrl(currentId: currentUserId),
+                   let url = URL(string: imageUrl) {
+                    AsyncImage(url: url) { image in
+                        image.resizable()
+                             .scaledToFill()
+                    } placeholder: {
+                        ProgressView()
+                    }
                     .frame(width: 50, height: 50)
-                
-                Text(conversation.otherUserName(currentId: currentUserId).prefix(1).uppercased())
-                    .font(.headline)
-                    .foregroundColor(.white)
+                    .clipShape(Circle())
+                } else {
+                    Circle()
+                        .fill(Color.indigo)
+                        .frame(width: 50, height: 50)
+                    Text(conversation.otherUserName(currentId: currentUserId).prefix(1).uppercased())
+                        .font(.headline)
+                        .foregroundColor(.white)
+                }
             }
             
             VStack(alignment: .leading, spacing: 4) {

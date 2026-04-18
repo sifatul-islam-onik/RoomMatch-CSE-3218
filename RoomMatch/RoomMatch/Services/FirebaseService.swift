@@ -219,7 +219,8 @@ final class FirebaseService {
         return "\(sorted[0])_\(sorted[1])"
     }
 
-    func sendMessage(_ message: Message, chatId: String, recipientId: String, recipientName: String) async throws {
+    func sendMessage(_ message: Message, chatId: String, recipientId: String, recipientName: String,
+                      senderProfileImageUrl: String? = nil, recipientProfileImageUrl: String? = nil) async throws {
         // Save message to subcollection
         try await db
             .collection("chats")
@@ -229,7 +230,11 @@ final class FirebaseService {
             .setData(message.dictionary)
         
         // 1. Ensure the conversation document exists with basic metadata
-        let conversationDict: [String: Any] = [
+        var profileImages: [String: String] = [:]
+        if let senderUrl = senderProfileImageUrl { profileImages[message.senderId] = senderUrl }
+        if let recipientUrl = recipientProfileImageUrl { profileImages[recipientId] = recipientUrl }
+        
+        var conversationDict: [String: Any] = [
             "id": chatId,
             "participantIds": [message.senderId, recipientId],
             "participantNames": [
@@ -239,6 +244,9 @@ final class FirebaseService {
             "lastMessage": message.text,
             "lastMessageTimestamp": message.timestamp.timeIntervalSince1970
         ]
+        if !profileImages.isEmpty {
+            conversationDict["participantProfileImages"] = profileImages
+        }
         try await db.collection("conversations").document(chatId).setData(conversationDict, merge: true)
         
         // 2. Use updateData for the nested increment (this correctly handles the dot notation)

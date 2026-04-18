@@ -9,11 +9,47 @@ struct AddRoomScreen: View {
     
     // Optional binding for tab switching if used as a tab
     var selectedTab: Binding<Int>? = nil
+    
+    @State private var showActionSheet = false
+    @State private var showImagePicker = false
+    @State private var imageSource: UIImagePickerController.SourceType = .photoLibrary
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    
+                    // Room Image Selection
+                    ZStack {
+                        if let selectedImage = viewModel.selectedImage {
+                            Image(uiImage: selectedImage)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(height: 200)
+                                .frame(maxWidth: .infinity)
+                                .clipped()
+                                .cornerRadius(12)
+                        } else {
+                            Rectangle()
+                                .fill(Color(.systemGray6))
+                                .frame(height: 200)
+                                .frame(maxWidth: .infinity)
+                                .cornerRadius(12)
+                            
+                            VStack(spacing: 8) {
+                                Image(systemName: "photo.badge.plus")
+                                    .font(.system(size: 40))
+                                    .foregroundColor(.gray)
+                                Text("Add Room Photo")
+                                    .font(.headline)
+                                    .foregroundColor(.gray)
+                            }
+                        }
+                    }
+                    .onTapGesture {
+                        showActionSheet = true
+                    }
+                    
                     // Map tap to pin
                     ZStack {
                         MapPicker(
@@ -112,10 +148,32 @@ struct AddRoomScreen: View {
                 }
             }
             .onChange(of: viewModel.didSave) { saved in
-                if saved { dismiss() }
+                if saved {
+                    // Switch back to Explore tab (or dismiss if presented as sheet)
+                    if let selectedTab = selectedTab {
+                        selectedTab.wrappedValue = 0
+                    } else {
+                        dismiss()
+                    }
+                    viewModel.didSave = false
+                }
             }
             .onAppear {
                 locationManager.requestPermission()
+            }
+            .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
+                Button("Camera") {
+                    imageSource = .camera
+                    showImagePicker = true
+                }
+                Button("Photo Library") {
+                    imageSource = .photoLibrary
+                    showImagePicker = true
+                }
+                Button("Cancel", role: .cancel) { }
+            }
+            .sheet(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $viewModel.selectedImage, sourceType: imageSource)
             }
         }
     }
