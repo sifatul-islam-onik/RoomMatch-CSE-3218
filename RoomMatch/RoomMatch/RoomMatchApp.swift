@@ -98,7 +98,7 @@ struct CompleteProfileView: View {
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(LinearGradient(colors: [.indigo, .purple], startPoint: .leading, endPoint: .trailing))
+                            .background(Color.indigo)
                             .cornerRadius(14)
                     }
                     .disabled(name.isEmpty || age.isEmpty)

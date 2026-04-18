@@ -149,7 +149,7 @@ struct MapScreen: View {
                             }
                         }
                         .padding(.trailing, 20)
-                        .padding(.bottom, selectedRoom == nil ? 40 : 160)
+                        .padding(.bottom, 40)
                     }
                 }
             }
@@ -352,17 +352,40 @@ struct RoomDetailCard: View {
             if room.ownerId != currentUserId {
                 VStack(spacing: 8) {
                     NavigationLink(destination: UserProfileView(userId: room.ownerId)) {
-                        Label("View Profile", systemImage: "person.circle.fill")
-                            .font(.subheadline.bold())
-                            .foregroundColor(.indigo)
-                            .frame(maxWidth: .infinity)
-                            .padding(10)
-                            .background(Color.indigo.opacity(0.1))
-                            .cornerRadius(12)
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(Color.indigo)
+                                    .frame(width: 44, height: 44)
+                                
+                                Text(room.ownerName.prefix(1).uppercased())
+                                    .font(.headline.bold())
+                                    .foregroundColor(.white)
+                            }
+                            
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(room.ownerName)
+                                    .font(.subheadline.bold())
+                                    .foregroundColor(.primary)
+                                Text("Room Owner")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            Spacer()
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(.secondary)
+                                .font(.caption.bold())
+                        }
+                        .padding(10)
+                        .background(Color.indigo.opacity(0.05))
+                        .cornerRadius(12)
                     }
+                    .buttonStyle(.plain)
 
                     NavigationLink(destination: ChatScreen(otherUser: nil, otherUserId: room.ownerId, otherUserName: room.ownerName)) {
-                        Label("Message Owner", systemImage: "message.fill")
+                        Label("Message", systemImage: "message.fill")
                             .font(.subheadline.bold())
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)

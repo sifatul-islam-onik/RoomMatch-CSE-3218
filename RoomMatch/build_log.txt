@@ -1,0 +1,42 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -scheme RoomMatch -project /Users/alifalahad/Desktop/RoomMatch-CSE-3218/RoomMatch/RoomMatch.xcodeproj -destination "platform=iOS Simulator,name=iPhone 15 Pro" build
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  AppCheck: https://github.com/google/app-check.git @ 11.2.0
+  GoogleAppMeasurement: https://github.com/google/GoogleAppMeasurement.git @ 12.11.0
+  leveldb: https://github.com/firebase/leveldb.git @ 1.22.5
+  GoogleUtilities: https://github.com/google/GoogleUtilities.git @ 8.1.0
+  GoogleAdsOnDeviceConversion: https://github.com/googleads/google-ads-on-device-conversion-ios-sdk @ 3.4.0
+  GTMSessionFetcher: https://github.com/google/gtm-session-fetcher.git @ 5.2.0
+  InteropForGoogle: https://github.com/google/interop-ios-for-google-sdks.git @ 101.0.0
+  Firebase: https://github.com/firebase/firebase-ios-sdk.git @ 12.11.0
+  Promises: https://github.com/google/promises.git @ 2.4.0
+  abseil: https://github.com/google/abseil-cpp-binary.git @ 1.2024072200.0
+  gRPC: https://github.com/google/grpc-binary.git @ 1.69.1
+  nanopb: https://github.com/firebase/nanopb.git @ 2.30910.0
+  GoogleDataTransport: https://github.com/google/GoogleDataTransport.git @ 10.1.0
+
+2026-04-19 00:19:51.857 xcodebuild[21675:311293] Writing error result bundle to /var/folders/nn/pjz5_dd57k5f9bv73z0kwphw0000gn/T/ResultBundle_2026-19-04_00-19-0051.xcresult
+xcodebuild: error: Unable to find a device matching the provided destination specifier:
+		{ platform:iOS Simulator, OS:latest, name:iPhone 15 Pro }
+
+	The requested device could not be found because no available devices matched the request.
+
+	Available destinations for the "RoomMatch" scheme:
+		{ platform:macOS, arch:arm64, variant:Designed for [iPad,iPhone], id:00008112-001A496C3C2BC01E, name:My Mac }
+		{ platform:iOS, id:dvtdevice-DVTiPhonePlaceholder-iphoneos:placeholder, name:Any iOS Device }
+		{ platform:iOS Simulator, id:dvtdevice-DVTiOSDeviceSimulatorPlaceholder-iphonesimulator:placeholder, name:Any iOS Simulator Device }
+		{ platform:iOS Simulator, arch:arm64, id:C6A70F13-3546-4C79-BCCF-1BD065B4E07B, OS:26.2, name:iPad (A16) }
+		{ platform:iOS Simulator, arch:arm64, id:D6D542F3-3207-4B0D-B7FF-AB137B0301F7, OS:26.2, name:iPad Air 11-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:06B0097F-EFC1-48AA-A377-EA903297E596, OS:26.2, name:iPad Air 13-inch (M3) }
+		{ platform:iOS Simulator, arch:arm64, id:DE65CA28-71FD-440E-BB9B-0A626308F0FC, OS:26.2, name:iPad Pro 11-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:04B914D7-53F8-43C1-9820-466CDC048F1A, OS:26.2, name:iPad Pro 13-inch (M5) }
+		{ platform:iOS Simulator, arch:arm64, id:DC995B83-8389-488E-957A-6719944F4E15, OS:26.2, name:iPad mini (A17 Pro) }
+		{ platform:iOS Simulator, arch:arm64, id:7944872C-A16B-4AE4-BF00-E82AAA6759AF, OS:26.2, name:iPhone 16e }
+		{ platform:iOS Simulator, arch:arm64, id:D00B9847-E708-4CAF-9DE2-E59B62BDA24F, OS:26.2, name:iPhone 17 }
+		{ platform:iOS Simulator, arch:arm64, id:76AC08AB-1F1E-4179-8B99-C64AA7A6D59F, OS:26.2, name:iPhone 17 Pro }
+		{ platform:iOS Simulator, arch:arm64, id:C6961B03-E23E-403F-BC7F-0E0752E692C7, OS:26.2, name:iPhone 17 Pro Max }
+		{ platform:iOS Simulator, arch:arm64, id:74C395D1-D9F3-42E9-BA7C-DCB428F474A2, OS:26.2, name:iPhone Air }

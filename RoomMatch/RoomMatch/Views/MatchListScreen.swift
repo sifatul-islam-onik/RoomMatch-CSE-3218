@@ -107,11 +107,7 @@ struct MatchRowView: View {
                 // Avatar
                 ZStack {
                     Circle()
-                        .fill(LinearGradient(
-                            colors: [.indigo.opacity(0.8), .purple.opacity(0.8)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ))
+                        .fill(Color.indigo)
                         .frame(width: 54, height: 54)
                     
                     Text(match.user.name.prefix(1).uppercased())

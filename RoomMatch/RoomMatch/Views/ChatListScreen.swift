@@ -53,11 +53,7 @@ struct ConversationRowView: View {
             // Avatar
             ZStack {
                 Circle()
-                    .fill(LinearGradient(
-                        colors: [.indigo, .purple],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
+                    .fill(Color.indigo)
                     .frame(width: 50, height: 50)
                 
                 Text(conversation.otherUserName(currentId: currentUserId).prefix(1).uppercased())

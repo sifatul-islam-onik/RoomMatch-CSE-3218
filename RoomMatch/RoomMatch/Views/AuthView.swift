@@ -16,11 +16,7 @@ struct AuthView: View {
             VStack(spacing: 0) {
                 // Header
                 ZStack {
-                    LinearGradient(
-                        colors: [Color.indigo, Color.purple],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                    Color.indigo
                     .ignoresSafeArea()
 
                     VStack(spacing: 12) {
@@ -91,7 +87,7 @@ struct AuthView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(LinearGradient(colors: [.indigo, .purple], startPoint: .leading, endPoint: .trailing))
+                        .background(Color.indigo)
                         .cornerRadius(14)
                         .animation(.easeInOut(duration: 0.2), value: authViewModel.isAuthenticating)
                     }

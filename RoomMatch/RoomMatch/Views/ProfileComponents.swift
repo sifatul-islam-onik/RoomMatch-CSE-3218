@@ -9,11 +9,7 @@ struct ProfileHeaderView: View {
         VStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(LinearGradient(
-                        colors: [.indigo, .purple],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
+                    .fill(Color.indigo)
                     .frame(width: 90, height: 90)
                 Text(user.name.prefix(1).uppercased())
                     .font(.system(size: 40, weight: .bold))

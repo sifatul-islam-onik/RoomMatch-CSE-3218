@@ -86,9 +86,7 @@ struct MessageBubble: View {
                 Text(message.text)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(isFromCurrentUser
-                                ? LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                : LinearGradient(colors: [Color(.systemGray5), Color(.systemGray5)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .background(isFromCurrentUser ? Color.indigo : Color(.systemGray5))
                     .foregroundColor(isFromCurrentUser ? .white : .primary)
                     .cornerRadius(18)
                     .cornerRadius(isFromCurrentUser ? 4 : 18, corners: isFromCurrentUser ? .bottomRight : .bottomLeft)
