@@ -7,7 +7,7 @@ struct ChatListScreen: View {
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading {
+                if viewModel.isLoading && viewModel.conversations.isEmpty {
                     ProgressView("Loading messages...")
                 } else if viewModel.conversations.isEmpty {
                     ContentUnavailableView(
@@ -16,61 +16,107 @@ struct ChatListScreen: View {
                         description: Text("Find a roommate on the Map to start chatting!")
                     )
                 } else {
-                    List(viewModel.conversations) { user in
+                    List(viewModel.conversations) { conversation in
+                        let otherUserId = conversation.otherUserId(currentId: authViewModel.currentUser?.id ?? "")
+                        let otherUserName = conversation.otherUserName(currentId: authViewModel.currentUser?.id ?? "")
+                        
                         NavigationLink(destination: ChatScreen(
-                            otherUser: user,
-                            otherUserId: user.id,
-                            otherUserName: user.name
+                            otherUser: nil,
+                            otherUserId: otherUserId,
+                            otherUserName: otherUserName,
+                            otherUserProfileImageUrl: conversation.otherUserImageUrl(currentId: authViewModel.currentUser?.id ?? "")
                         )) {
-                            ConversationRowView(user: user)
+                            ConversationRowView(conversation: conversation, currentUserId: authViewModel.currentUser?.id ?? "")
                         }
                     }
                     .listStyle(.plain)
                 }
             }
             .navigationTitle("Messages")
-            .task {
+            .onAppear {
                 if let user = authViewModel.currentUser {
-                    await viewModel.loadConversations(currentUserId: user.id)
+                    viewModel.loadConversations(currentUserId: user.id)
                 }
             }
-            .refreshable {
-                if let user = authViewModel.currentUser {
-                    await viewModel.loadConversations(currentUserId: user.id)
-                }
+            .onDisappear {
+                viewModel.stopListening()
             }
         }
     }
 }
 
 struct ConversationRowView: View {
-    let user: AppUser
+    let conversation: Conversation
+    let currentUserId: String
 
     var body: some View {
         HStack(spacing: 12) {
+            // Avatar
             ZStack {
-                Circle()
-                    .fill(LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
+                if let imageUrl = conversation.otherUserImageUrl(currentId: currentUserId),
+                   let url = URL(string: imageUrl) {
+                    AsyncImage(url: url) { image in
+                        image.resizable()
+                             .scaledToFill()
+                    } placeholder: {
+                        ProgressView()
+                    }
                     .frame(width: 50, height: 50)
-                Text(user.name.prefix(1).uppercased())
-                    .font(.headline)
-                    .foregroundColor(.white)
+                    .clipShape(Circle())
+                } else {
+                    Circle()
+                        .fill(Color.indigo)
+                        .frame(width: 50, height: 50)
+                    Text(conversation.otherUserName(currentId: currentUserId).prefix(1).uppercased())
+                        .font(.headline)
+                        .foregroundColor(.white)
+                }
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(user.name)
-                    .font(.headline)
-                Text("Tap to start chatting")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                HStack {
+                    Text(conversation.otherUserName(currentId: currentUserId))
+                        .font(.headline)
+                    
+                    Spacer()
+                    
+                    Text(formatDate(conversation.lastMessageTimestamp))
+                        .font(.caption2)
+                        .foregroundColor(conversation.unreadCount(for: currentUserId) > 0 ? .indigo : .secondary)
+                        .fontWeight(conversation.unreadCount(for: currentUserId) > 0 ? .bold : .regular)
+                }
+                
+                HStack {
+                    Text(conversation.lastMessage)
+                        .font(.subheadline)
+                        .foregroundColor(conversation.unreadCount(for: currentUserId) > 0 ? .primary : .secondary)
+                        .fontWeight(conversation.unreadCount(for: currentUserId) > 0 ? .semibold : .regular)
+                        .lineLimit(1)
+                    
+                    if conversation.unreadCount(for: currentUserId) > 0 {
+                        Spacer()
+                        Text("\(conversation.unreadCount(for: currentUserId))")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(Circle().fill(Color.red))
+                    }
+                }
             }
-            
-            Spacer()
-            
-            Image(systemName: "chevron.right")
-                .font(.caption)
-                .foregroundColor(.secondary)
         }
         .padding(.vertical, 8)
+    }
+    
+    // Simple date formatter
+    private func formatDate(_ date: Date) -> String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(date) {
+            return date.formatted(date: .omitted, time: .shortened)
+        } else if calendar.isDateInYesterday(date) {
+            return "Yesterday"
+        } else {
+            return date.formatted(date: .abbreviated, time: .omitted)
+        }
     }
 }

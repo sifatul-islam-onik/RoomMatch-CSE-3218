@@ -7,6 +7,7 @@ struct ChatScreen: View {
     var otherUser: AppUser?
     var otherUserId: String
     var otherUserName: String
+    var otherUserProfileImageUrl: String? = nil
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,10 +66,12 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let uid = authViewModel.currentUser?.id {
-                viewModel.startChat(currentUserId: uid, otherUserId: otherUserId)
+                    otherUserName: otherUserName,
+                    senderProfileImageUrl: authViewModel.currentUser?.profileImageUrl,
+                    otherUserProfileImageUrl: otherUserProfileImageUrl
+                )
             }
         }
-        .onDisappear {
             viewModel.stopListening()
         }
     }
@@ -86,9 +89,7 @@ struct MessageBubble: View {
                 Text(message.text)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 10)
-                    .background(isFromCurrentUser
-                                ? LinearGradient(colors: [.indigo, .purple], startPoint: .topLeading, endPoint: .bottomTrailing)
-                                : LinearGradient(colors: [Color(.systemGray5), Color(.systemGray5)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .background(isFromCurrentUser ? Color.indigo : Color(.systemGray5))
                     .foregroundColor(isFromCurrentUser ? .white : .primary)
                     .cornerRadius(18)
                     .cornerRadius(isFromCurrentUser ? 4 : 18, corners: isFromCurrentUser ? .bottomRight : .bottomLeft)

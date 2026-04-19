@@ -1,5 +1,4 @@
 import SwiftUI
-import CoreLocation
 
 struct ProfileScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
@@ -61,114 +60,6 @@ struct ProfileScreen: View {
     }
 }
 
-// MARK: - Header
-
-struct ProfileHeaderView: View {
-    let user: AppUser
-
-    var body: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Circle()
-                    .fill(LinearGradient(
-                        colors: [.indigo, .purple],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-                    .frame(width: 90, height: 90)
-                Text(user.name.prefix(1).uppercased())
-                    .font(.system(size: 40, weight: .bold))
-                    .foregroundColor(.white)
-            }
-            .shadow(color: .indigo.opacity(0.4), radius: 10, y: 4)
-
-            Text(user.name)
-                .font(.title2.bold())
-
-            Text("\(user.age) • \(user.gender)")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-
-            if !user.bio.isEmpty {
-                Text(user.bio)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-        }
-        .padding(.top, 20)
-    }
-}
-
-// MARK: - Info Section
-
-struct ProfileInfoSection: View {
-    let user: AppUser
-
-    var body: some View {
-        VStack(spacing: 12) {
-            ProfileInfoCard(title: "Lifestyle") {
-                InfoRow(icon: "moon.zzz.fill", label: "Sleep", value: user.sleepSchedule.rawValue, color: .indigo)
-                InfoRow(icon: "sparkles", label: "Cleanliness", value: user.cleanliness.rawValue, color: .blue)
-                InfoRow(icon: "flame.fill", label: "Smoking", value: user.smoking ? "Yes" : "No", color: user.smoking ? .orange : .green)
-                InfoRow(icon: "pawprint.fill", label: "Pets", value: user.pets ? "Yes" : "No", color: user.pets ? .brown : .green)
-            }
-
-            ProfileInfoCard(title: "Budget & Location") {
-                InfoRow(icon: "dollarsign.circle.fill", label: "Budget", value: "$\(Int(user.budget))/mo", color: .green)
-                InfoRow(icon: "location.fill", label: "Coordinates", value: String(format: "%.3f, %.3f", user.latitude, user.longitude), color: .red)
-            }
-        }
-        .padding(.horizontal, 20)
-    }
-}
-
-struct ProfileInfoCard<Content: View>: View {
-    let title: String
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.caption.bold())
-                .foregroundColor(.secondary)
-                .textCase(.uppercase)
-                .padding(.horizontal, 4)
-
-            VStack(spacing: 0) {
-                content
-            }
-            .background(Color(.systemBackground))
-            .cornerRadius(14)
-            .shadow(color: .black.opacity(0.06), radius: 6, y: 2)
-        }
-    }
-}
-
-struct InfoRow: View {
-    let icon: String
-    let label: String
-    let value: String
-    let color: Color
-
-    var body: some View {
-        HStack {
-            Image(systemName: icon)
-                .foregroundColor(color)
-                .frame(width: 28)
-            Text(label)
-                .foregroundColor(.secondary)
-            Spacer()
-            Text(value)
-                .font(.subheadline.bold())
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        Divider().padding(.leading, 52)
-    }
-}
-
 // MARK: - Edit Profile Sheet
 
 struct EditProfileSheet: View {
@@ -176,14 +67,75 @@ struct EditProfileSheet: View {
     @State var user: AppUser
     var onSave: (AppUser) async -> Void
     @Environment(\.dismiss) var dismiss
-    @StateObject private var locationManager = LocationManager.shared
     @State private var isSaving = false
+    
+    @State private var showActionSheet = false
+    @State private var showImagePicker = false
+    @State private var imageSource: UIImagePickerController.SourceType = .photoLibrary
+    @State private var selectedImage: UIImage?
+    @State private var isUploadingImage = false
+    @State private var imageUploadError: String? = nil
+    // Track whether user picked a new image to avoid unnecessary uploads
+    @State private var hasNewImage = false
 
-    let genders = ["Male", "Female", "Non-binary", "Prefer not to say"]
+    let genders = ["Male", "Female"]
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Avatar") {
+                    HStack {
+                        Spacer()
+                        VStack {
+                            ZStack {
+                                if let selectedImage = selectedImage {
+                                    Image(uiImage: selectedImage)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: 80, height: 80)
+                                        .clipShape(Circle())
+                                } else if let profileUrl = user.profileImageUrl, let url = URL(string: profileUrl) {
+                                    AsyncImage(url: url) { image in
+                                        image.resizable()
+                                             .scaledToFill()
+                                    } placeholder: {
+                                        ProgressView()
+                                    }
+                                    .frame(width: 80, height: 80)
+                                    .clipShape(Circle())
+                                } else {
+                                    Circle()
+                                        .fill(Color.indigo)
+                                        .frame(width: 80, height: 80)
+                                    Text(user.name.prefix(1).uppercased())
+                                        .font(.title.bold())
+                                        .foregroundColor(.white)
+                                }
+                                
+                                if isUploadingImage {
+                                    Circle().fill(Color.black.opacity(0.5)).frame(width: 80, height: 80)
+                                    ProgressView()
+                                        .tint(.white)
+                                }
+                            }
+                            
+                            Button("Change Photo") {
+                                showActionSheet = true
+                            }
+                            .font(.caption)
+                            .disabled(isSaving)
+                            
+                            if let err = imageUploadError {
+                                Text(err)
+                                    .font(.caption2)
+                                    .foregroundColor(.red)
+                            }
+                        }
+                        Spacer()
+                    }
+                    .padding(.vertical, 8)
+                }
+
                 Section("Basic Info") {
                     HStack {
                         Text("Name")
@@ -209,17 +161,6 @@ struct EditProfileSheet: View {
                     }
                 }
 
-                Section("Budget") {
-                    HStack {
-                        Text("Monthly Budget")
-                        Spacer()
-                        Text("$\(Int(user.budget))")
-                            .bold()
-                    }
-                    Slider(value: $user.budget, in: 100...5000, step: 50)
-                        .accentColor(.indigo)
-                }
-
                 Section("Lifestyle") {
                     Picker("Sleep Schedule", selection: $user.sleepSchedule) {
                         ForEach(SleepSchedule.allCases, id: \.self) { Text($0.rawValue) }
@@ -229,32 +170,6 @@ struct EditProfileSheet: View {
                     }
                     Toggle("Smoking", isOn: $user.smoking)
                     Toggle("Pets", isOn: $user.pets)
-                }
-
-Section("Location") {
-                    MapPicker(selection: Binding<CLLocationCoordinate2D?>(
-                        get: { CLLocationCoordinate2D(latitude: user.latitude, longitude: user.longitude) },
-                        set: {
-                            if let coord = $0 {
-                                user.latitude = coord.latitude
-                                user.longitude = coord.longitude
-                            }
-                        }
-                    ))
-                    .frame(height: 200)
-                    
-                    Button {
-                        if let loc = locationManager.userLocation {
-                            user.latitude = loc.latitude
-                            user.longitude = loc.longitude
-                        }
-                    } label: {
-                        Label("Use Current Location", systemImage: "location.fill")
-                    }
-                    
-                    Text(String(format: "Selected: %.4f, %.4f", user.latitude, user.longitude))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
                 }
 
                 if let err = authViewModel.errorMessage {
@@ -272,6 +187,29 @@ Section("Location") {
                     Button {
                         Task {
                             isSaving = true
+                            imageUploadError = nil
+                            // Upload new image if user picked one
+                            if hasNewImage, let image = selectedImage {
+                                isUploadingImage = true
+                                do {
+                                    let oldFileId = user.profileImageFileId
+                                    let result = try await ImageKitService.shared.uploadImage(image: image)
+                                    user.profileImageUrl = result.url
+                                    user.profileImageFileId = result.fileId
+                                    // Delete old image in background (fire & forget)
+                                    if let oldId = oldFileId {
+                                        Task.detached {
+                                            try? await ImageKitService.shared.deleteImage(fileId: oldId)
+                                        }
+                                    }
+                                } catch {
+                                    imageUploadError = "Failed to upload image."
+                                    isSaving = false
+                                    isUploadingImage = false
+                                    return
+                                }
+                                isUploadingImage = false
+                            }
                             await onSave(user)
                             isSaving = false
                         }
@@ -288,7 +226,24 @@ Section("Location") {
                     Button("Cancel") { dismiss() }
                 }
             }
-            .onAppear { locationManager.requestPermission() }
+            .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
+                Button("Camera") {
+                    imageSource = .camera
+                    showImagePicker = true
+                }
+                Button("Photo Library") {
+                    imageSource = .photoLibrary
+                    showImagePicker = true
+                }
+                Button("Cancel", role: .cancel) { }
+            }
+            .sheet(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $selectedImage, sourceType: imageSource)
+            }
+            .onChange(of: selectedImage) { newImage in
+                if newImage != nil { hasNewImage = true }
+            }
         }
     }
+    
 }

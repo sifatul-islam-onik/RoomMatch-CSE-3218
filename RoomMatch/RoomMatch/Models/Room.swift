@@ -10,7 +10,10 @@ struct Room: Identifiable, Codable, Equatable {
     var description: String
     var ownerId: String
     var ownerName: String
+    var ownerGender: String
     var createdAt: Date
+    var roomImageUrl: String?
+    var roomImageFileId: String?
 
     init(
         id: String = UUID().uuidString,
@@ -21,7 +24,10 @@ struct Room: Identifiable, Codable, Equatable {
         description: String = "",
         ownerId: String = "",
         ownerName: String = "",
-        createdAt: Date = Date()
+        ownerGender: String = "Male",
+        createdAt: Date = Date(),
+        roomImageUrl: String? = nil,
+        roomImageFileId: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -31,7 +37,10 @@ struct Room: Identifiable, Codable, Equatable {
         self.description = description
         self.ownerId = ownerId
         self.ownerName = ownerName
+        self.ownerGender = ownerGender
         self.createdAt = createdAt
+        self.roomImageUrl = roomImageUrl
+        self.roomImageFileId = roomImageFileId
     }
 
     var coordinate: CLLocationCoordinate2D {
@@ -39,7 +48,7 @@ struct Room: Identifiable, Codable, Equatable {
     }
 
     var dictionary: [String: Any] {
-        return [
+        var dict: [String: Any] = [
             "id": id,
             "title": title,
             "latitude": latitude,
@@ -48,8 +57,16 @@ struct Room: Identifiable, Codable, Equatable {
             "description": description,
             "ownerId": ownerId,
             "ownerName": ownerName,
+            "ownerGender": ownerGender,
             "createdAt": createdAt.timeIntervalSince1970
         ]
+        if let roomImageUrl = roomImageUrl {
+            dict["roomImageUrl"] = roomImageUrl
+        }
+        if let roomImageFileId = roomImageFileId {
+            dict["roomImageFileId"] = roomImageFileId
+        }
+        return dict
     }
 
     static func from(_ dict: [String: Any]) -> Room? {
@@ -74,7 +91,10 @@ struct Room: Identifiable, Codable, Equatable {
             description: description,
             ownerId: ownerId,
             ownerName: dict["ownerName"] as? String ?? "Unknown",
-            createdAt: Date(timeIntervalSince1970: timestamp)
+            ownerGender: dict["ownerGender"] as? String ?? "Male",
+            createdAt: Date(timeIntervalSince1970: timestamp),
+            roomImageUrl: dict["roomImageUrl"] as? String,
+            roomImageFileId: dict["roomImageFileId"] as? String
         )
     }
 

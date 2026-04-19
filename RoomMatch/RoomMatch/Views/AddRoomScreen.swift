@@ -9,14 +9,54 @@ struct AddRoomScreen: View {
     
     // Optional binding for tab switching if used as a tab
     var selectedTab: Binding<Int>? = nil
+    
+    @State private var showActionSheet = false
+    @State private var showImagePicker = false
+    @State private var imageSource: UIImagePickerController.SourceType = .photoLibrary
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
+                    
+                    // Room Image Selection
+                    ZStack {
+                        if let selectedImage = viewModel.selectedImage {
+                            Image(uiImage: selectedImage)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(height: 200)
+                                .frame(maxWidth: .infinity)
+                                .clipped()
+                                .cornerRadius(12)
+                        } else {
+                            Rectangle()
+                                .fill(Color(.systemGray6))
+                                .frame(height: 200)
+                                .frame(maxWidth: .infinity)
+                                .cornerRadius(12)
+                            
+                            VStack(spacing: 8) {
+                                Image(systemName: "photo.badge.plus")
+                                    .font(.system(size: 40))
+                                    .foregroundColor(.gray)
+                                Text("Add Room Photo")
+                                    .font(.headline)
+                                    .foregroundColor(.gray)
+                            }
+                        }
+                    }
+                    .onTapGesture {
+                        showActionSheet = true
+                    }
+                    
                     // Map tap to pin
                     ZStack {
-                        MapPicker(selection: $viewModel.selectedCoordinate)
+                        MapPicker(
+                            selection: $viewModel.selectedCoordinate,
+                            initialZoomDelta: 0.02,
+                            focusZoomDelta: 0.008
+                        )
                             .frame(height: 240)
                         
                         VStack {
@@ -51,8 +91,8 @@ struct AddRoomScreen: View {
 
                     // Form fields
                     VStack(spacing: 14) {
-                        RMTextField(label: "Room Title", text: $viewModel.title, icon: "house")
-                        RMTextField(label: "Monthly Price ($)", text: $viewModel.price, icon: "dollarsign.circle", keyboard: .decimalPad)
+                        RMTextField(label: "Room Address", text: $viewModel.title, icon: "house")
+                        RMTextField(label: "Monthly Rent (৳)", text: $viewModel.price, icon: "dollarsign.circle", keyboard: .decimalPad)
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: $viewModel.description)
                                 .frame(minHeight: 100)
@@ -76,7 +116,7 @@ struct AddRoomScreen: View {
                     Button {
                         Task {
                             guard let user = authViewModel.currentUser else { return }
-                            await viewModel.saveRoom(ownerId: user.id, ownerName: user.name)
+                            await viewModel.saveRoom(ownerId: user.id, ownerName: user.name, ownerGender: user.gender)
                         }
                     } label: {
                         HStack {
@@ -108,10 +148,32 @@ struct AddRoomScreen: View {
                 }
             }
             .onChange(of: viewModel.didSave) { saved in
-                if saved { dismiss() }
+                if saved {
+                    // Switch back to Explore tab (or dismiss if presented as sheet)
+                    if let selectedTab = selectedTab {
+                        selectedTab.wrappedValue = 0
+                    } else {
+                        dismiss()
+                    }
+                    viewModel.didSave = false
+                }
             }
             .onAppear {
                 locationManager.requestPermission()
+            }
+            .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
+                Button("Camera") {
+                    imageSource = .camera
+                    showImagePicker = true
+                }
+                Button("Photo Library") {
+                    imageSource = .photoLibrary
+                    showImagePicker = true
+                }
+                Button("Cancel", role: .cancel) { }
+            }
+            .sheet(isPresented: $showImagePicker) {
+                ImagePicker(selectedImage: $viewModel.selectedImage, sourceType: imageSource)
             }
         }
     }
