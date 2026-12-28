@@ -1,0 +1,7 @@
+.DS_Store
+.build/
+.swiftpm/
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log

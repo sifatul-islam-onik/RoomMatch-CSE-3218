@@ -3,16 +3,24 @@ import MapKit
 
 struct AddRoomScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
-    @StateObject private var viewModel = AddRoomViewModel()
+    @StateObject private var viewModel: AddRoomViewModel
     @StateObject private var locationManager = LocationManager.shared
     @Environment(\.dismiss) var dismiss
     
     // Optional binding for tab switching if used as a tab
-    var selectedTab: Binding<Int>? = nil
+    var selectedTab: Binding<Int>?
     
     @State private var showActionSheet = false
     @State private var showImagePicker = false
     @State private var imageSource: UIImagePickerController.SourceType = .photoLibrary
+
+    /// Pass `room` to edit an existing listing instead of posting a new one.
+    init(selectedTab: Binding<Int>? = nil, room: Room? = nil) {
+        self.selectedTab = selectedTab
+        _viewModel = StateObject(wrappedValue: AddRoomViewModel(room: room))
+    }
+
+    private var isEditing: Bool { viewModel.editingRoom != nil }
 
     var body: some View {
         NavigationStack {
@@ -29,6 +37,17 @@ struct AddRoomScreen: View {
                                 .frame(maxWidth: .infinity)
                                 .clipped()
                                 .cornerRadius(12)
+                        } else if let currentUrl = viewModel.editingRoom?.roomImageUrl, let url = URL(string: currentUrl) {
+                            AsyncImage(url: url) { image in
+                                image.resizable()
+                                     .scaledToFill()
+                            } placeholder: {
+                                Rectangle().fill(Color(.systemGray6))
+                            }
+                            .frame(height: 200)
+                            .frame(maxWidth: .infinity)
+                            .clipped()
+                            .cornerRadius(12)
                         } else {
                             Rectangle()
                                 .fill(Color(.systemGray6))
@@ -121,7 +140,7 @@ struct AddRoomScreen: View {
                     } label: {
                         HStack {
                             if viewModel.isLoading { ProgressView().tint(.white) }
-                            Text("Post Room")
+                            Text(isEditing ? "Save Changes" : "Post Room")
                                 .font(.headline)
                                 .foregroundColor(.white)
                         }
@@ -134,7 +153,7 @@ struct AddRoomScreen: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Add a Room")
+            .navigationTitle(isEditing ? "Edit Room" : "Add a Room")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -162,9 +181,11 @@ struct AddRoomScreen: View {
                 locationManager.requestPermission()
             }
             .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
-                Button("Camera") {
-                    imageSource = .camera
-                    showImagePicker = true
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Camera") {
+                        imageSource = .camera
+                        showImagePicker = true
+                    }
                 }
                 Button("Photo Library") {
                     imageSource = .photoLibrary

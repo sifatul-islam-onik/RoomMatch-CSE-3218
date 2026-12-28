@@ -7,6 +7,7 @@ final class ChatViewModel: ObservableObject {
     @Published var messages: [Message] = []
     @Published var newMessageText = ""
     @Published var isLoading = false
+    @Published var errorMessage: String?
 
     private var listener: ListenerRegistration?
     private var chatId: String = ""
@@ -28,9 +29,23 @@ final class ChatViewModel: ObservableObject {
             await FirebaseService.shared.markAsRead(chatId: chatId, userId: currentUserId)
         }
         
+        listener?.remove()
         listener = FirebaseService.shared.listenToMessages(chatId: chatId) { [weak self] msgs in
             Task { @MainActor in
-                self?.messages = msgs
+                self?.receive(msgs, currentUserId: currentUserId)
+            }
+        }
+    }
+
+    private func receive(_ newMessages: [Message], currentUserId: String) {
+        let previousLastId = messages.last?.id
+        messages = newMessages
+
+        // A message that arrives while the chat is open has been read
+        if let last = newMessages.last, last.id != previousLastId, last.senderId != currentUserId {
+            let chatId = self.chatId
+            Task {
+                await FirebaseService.shared.markAsRead(chatId: chatId, userId: currentUserId)
             }
         }
     }
@@ -39,6 +54,7 @@ final class ChatViewModel: ObservableObject {
         let text = newMessageText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         newMessageText = ""
+        errorMessage = nil
 
         let message = Message(senderId: senderId, senderName: senderName, text: text)
         do {
@@ -52,6 +68,9 @@ final class ChatViewModel: ObservableObject {
             )
         } catch {
             print("Send error: \(error)")
+            errorMessage = "Message not sent. Please try again."
+            // Give the text back unless something new was typed meanwhile
+            if newMessageText.isEmpty { newMessageText = text }
         }
     }
 

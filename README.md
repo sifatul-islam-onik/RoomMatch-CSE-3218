@@ -12,7 +12,8 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 - Explore map with room pins, live map interactions, and quick actions.
 - Search places using LocationIQ and reposition the map instantly.
 - Post a room with title, rent, description, map pin, and optional photo.
-- Price range filtering (BDT 0 to BDT 20,000).
+- Edit or delete your own rooms from the map.
+- Price range filtering (BDT 0 to BDT 20,000+).
 - Gender-aware room filtering and roommate matching.
 - Match engine with compatibility score and category breakdown.
 - Real-time chat with unread counters backed by Firestore listeners.
@@ -58,7 +59,12 @@ Expected screenshot paths:
 RoomMatch-CSE-3218/
   LICENSE
   README.md
+  firebase.json
+  firestore.rules
   RoomMatch/
+    Package.swift
+    Secrets.example.xcconfig
+    Tests/
     RoomMatch/
       Models/
       Services/
@@ -91,14 +97,17 @@ Primary data flow:
 
 The matching pipeline is implemented in the service layer and currently uses these rules:
 
-- Requires a custom map pin as the matching center.
+- Requires a custom map pin as the matching center. The pin is saved to your profile, so nearby users can match with you even if you have not posted a room. Clearing the pin removes it.
 - Filters candidates to same-gender users (excluding self).
-- Keeps candidates within a 5 km radius.
+- Keeps candidates whose pin or posted room is within a 5 km radius.
 - Computes a score out of 100:
-  - Proximity: up to 40 points
-  - Sleep schedule: 25 points
-  - Smoking preference: 20 points
-  - Pets preference: 15 points
+  - Proximity: up to 30 points
+  - Sleep schedule: 20 points
+  - Smoking preference: 15 points
+  - Budget: 15 points when the smaller budget is at least 80% of the larger, 8 points from 60%
+  - Cleanliness: 10 points (5 when one level apart)
+  - Pets preference: 10 points
+- If either person has not set a budget, it is left out and the score is scaled from the remaining 85 points.
 
 ## Firebase Data Model
 
@@ -126,10 +135,10 @@ Conversation docs store participant metadata, last message fields, profile image
 1. Open the project:
    - `RoomMatch/RoomMatch.xcodeproj`
 2. Ensure `GoogleService-Info.plist` is present in `RoomMatch/RoomMatch/` for your Firebase project.
-3. Configure these values via Xcode Build Settings, xcconfig, or environment-backed build variables:
+3. Copy `RoomMatch/Secrets.example.xcconfig` to `RoomMatch/RoomMatch/Secrets.xcconfig` and fill in:
    - `LOCATIONIQ_API_KEY`
    - `IMAGEKIT_PRIVATE_KEY`
-4. Confirm these keys are referenced in `RoomMatch/RoomMatch/Info.plist`.
+4. Review `firestore.rules`, then publish it from the Firebase console or with `firebase deploy --only firestore:rules --project <your-project-id>`. This replaces the rules currently live in that project.
 5. Build and run from Xcode.
 
 ## Run
@@ -138,10 +147,21 @@ Conversation docs store participant metadata, last message fields, profile image
 2. Choose an iOS Simulator target.
 3. Press Run in Xcode.
 
+## Tests
+
+The matching, filter and model logic is tested without a simulator:
+
+```bash
+swift test --package-path RoomMatch
+```
+
+GitHub runs the tests and builds the app for pull requests to `main`, and for any push whose latest commit message contains `[build]`.
+
 ## Notes
 
 - The project currently includes Firebase dependencies through Swift Package Manager.
-- The target deployment setting in the project file is currently iOS 26.2.
+- The minimum supported version is iOS 17.0.
+- The ImageKit private key is bundled into the app and can be extracted from it. Before a public release, move uploads and deletes behind a small backend that holds the key.
 - For production use, keep API keys and service config files out of public repositories.
 
 ## License

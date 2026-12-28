@@ -66,11 +66,20 @@ final class FirebaseService {
         let task = Task { [weak self] in
             guard let self else { return }
 
-            let reachable = await self.probeFirestoreBackend()
-            guard !Task.isCancelled else { return }
+            // Keep trying: a single failed probe must not leave the app offline
+            // until the network path happens to change.
+            var retryDelay = 2.0
+            while !Task.isCancelled {
+                let reachable = await self.probeFirestoreBackend()
+                guard !Task.isCancelled else { return }
 
-            self.setBackendReachable(reachable)
-            self.setFirestoreNetworkEnabled(reachable)
+                self.setBackendReachable(reachable)
+                self.setFirestoreNetworkEnabled(reachable)
+                if reachable { return }
+
+                try? await Task.sleep(for: .seconds(retryDelay))
+                retryDelay = min(retryDelay * 2, 60)
+            }
         }
 
         stateQueue.sync {
@@ -171,6 +180,13 @@ final class FirebaseService {
         try await db.collection("users").document(user.id).setData(user.dictionary)
     }
 
+    func updateUserLocation(uid: String, latitude: Double, longitude: Double) async throws {
+        try await db.collection("users").document(uid).updateData([
+            "latitude": latitude,
+            "longitude": longitude
+        ])
+    }
+
     func fetchUser(uid: String) async throws -> AppUser? {
         let doc = try await db.collection("users").document(uid).getDocument()
         guard let data = doc.data() else { return nil }
@@ -221,15 +237,13 @@ final class FirebaseService {
 
     func sendMessage(_ message: Message, chatId: String, recipientId: String, recipientName: String,
                       senderProfileImageUrl: String? = nil, recipientProfileImageUrl: String? = nil) async throws {
-        // Save message to subcollection
-        try await db
+        let messageRef = db
             .collection("chats")
             .document(chatId)
             .collection("messages")
             .document(message.id)
-            .setData(message.dictionary)
-        
-        // 1. Ensure the conversation document exists with basic metadata
+        let conversationRef = db.collection("conversations").document(chatId)
+
         var profileImages: [String: String] = [:]
         if let senderUrl = senderProfileImageUrl { profileImages[message.senderId] = senderUrl }
         if let recipientUrl = recipientProfileImageUrl { profileImages[recipientId] = recipientUrl }
@@ -242,17 +256,19 @@ final class FirebaseService {
                 recipientId: recipientName
             ],
             "lastMessage": message.text,
-            "lastMessageTimestamp": message.timestamp.timeIntervalSince1970
+            "lastMessageTimestamp": message.timestamp.timeIntervalSince1970,
+            // A nested map (not dot notation) is what setData(merge:) merges correctly
+            "unreadCounts": [recipientId: FieldValue.increment(Int64(1))]
         ]
         if !profileImages.isEmpty {
             conversationDict["participantProfileImages"] = profileImages
         }
-        try await db.collection("conversations").document(chatId).setData(conversationDict, merge: true)
-        
-        // 2. Use updateData for the nested increment (this correctly handles the dot notation)
-        try await db.collection("conversations").document(chatId).updateData([
-            "unreadCounts.\(recipientId)": FieldValue.increment(Int64(1))
-        ])
+
+        // Write both together so a failed send never leaves half a message behind
+        let batch = db.batch()
+        batch.setData(message.dictionary, forDocument: messageRef)
+        batch.setData(conversationDict, forDocument: conversationRef, merge: true)
+        try await batch.commit()
     }
 
     func markAsRead(chatId: String, userId: String) async {

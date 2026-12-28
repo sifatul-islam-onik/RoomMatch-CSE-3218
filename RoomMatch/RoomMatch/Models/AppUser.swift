@@ -1,5 +1,4 @@
 import Foundation
-import FirebaseFirestore
 
 enum SleepSchedule: String, Codable, CaseIterable {
     case early = "Early Bird"
@@ -13,10 +12,16 @@ enum CleanlinessLevel: String, Codable, CaseIterable {
 }
 
 struct AppUser: Identifiable, Codable, Equatable, Hashable {
+    /// Top of the budget slider, meaning "this much or more".
+    static let budgetLimit: Double = 20000
+    /// Accounts created before budgets were editable were all saved with this value.
+    private static let legacyDefaultBudget: Double = 500
+
     var id: String
     var name: String
     var age: Int
     var gender: String
+    /// Monthly rent budget in BDT. 0 means the user has not set one.
     var budget: Double
     var latitude: Double
     var longitude: Double
@@ -33,7 +38,7 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
         name: String = "",
         age: Int = 18,
         gender: String = "Male",
-        budget: Double = 500,
+        budget: Double = 0,
         latitude: Double = 0,
         longitude: Double = 0,
         sleepSchedule: SleepSchedule = .early,
@@ -58,6 +63,12 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
         self.bio = bio
         self.profileImageUrl = profileImageUrl
         self.profileImageFileId = profileImageFileId
+    }
+
+    var budgetText: String {
+        guard budget > 0 else { return "Not set" }
+        let amount = budget.formatted(.number.precision(.fractionLength(0)))
+        return "৳\(amount)\(budget >= Self.budgetLimit ? "+" : "")/mo"
     }
 
     var dictionary: [String: Any] {
@@ -106,7 +117,7 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
             name: name,
             age: age,
             gender: gender,
-            budget: budget,
+            budget: budget == legacyDefaultBudget ? 0 : budget,
             latitude: latitude,
             longitude: longitude,
             sleepSchedule: sleep,

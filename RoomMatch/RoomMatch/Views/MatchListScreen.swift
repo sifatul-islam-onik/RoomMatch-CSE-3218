@@ -34,7 +34,7 @@ struct MatchListScreen: View {
                         ContentUnavailableView(
                             "Tap the Map to Match",
                             systemImage: "map.fill",
-                            description: Text("Place a pin on the Explore page to find roommates within a 5 km radius of that location.")
+                            description: Text("Place a pin on the Explore page to find roommates within a 5 km radius of that location. Your pin also lets people nearby match with you.")
                         )
                     } else if viewModel.matches.isEmpty {
                         ContentUnavailableView(
@@ -132,6 +132,11 @@ struct MatchRowView: View {
                     Text(match.user.name)
                         .font(.headline)
                         .foregroundColor(.primary)
+
+                    Text(match.scoreBreakdown.map { "\($0.label) \($0.points)/\($0.maxPoints)" }.joined(separator: " · "))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer()

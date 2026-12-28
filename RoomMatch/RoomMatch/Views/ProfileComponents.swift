@@ -61,6 +61,9 @@ struct ProfileInfoSection: View {
                 InfoRow(icon: "pawprint.fill", label: "Pets", value: user.pets ? "Yes" : "No", color: user.pets ? .brown : .green)
             }
 
+            ProfileInfoCard(title: "Budget") {
+                InfoRow(icon: "banknote.fill", label: "Monthly budget", value: user.budgetText, color: .green)
+            }
         }
         .padding(.horizontal, 20)
     }

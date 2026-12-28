@@ -97,8 +97,4 @@ struct Room: Identifiable, Codable, Equatable {
             roomImageFileId: dict["roomImageFileId"] as? String
         )
     }
-
-    static func == (lhs: Room, rhs: Room) -> Bool {
-        lhs.id == rhs.id
-    }
 }

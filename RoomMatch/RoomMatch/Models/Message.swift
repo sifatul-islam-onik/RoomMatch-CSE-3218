@@ -50,9 +50,17 @@ struct Message: Identifiable, Codable, Equatable {
     }
 }
 
+struct ScoreComponent: Identifiable {
+    let label: String
+    let points: Int
+    let maxPoints: Int
+
+    var id: String { label }
+}
+
 struct MatchedUser: Identifiable {
     let id: String
     let user: AppUser
     let score: Int
-    let scoreBreakdown: [String: Int]
+    let scoreBreakdown: [ScoreComponent]
 }

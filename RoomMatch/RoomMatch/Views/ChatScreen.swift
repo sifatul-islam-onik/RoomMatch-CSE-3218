@@ -37,6 +37,15 @@ struct ChatScreen: View {
 
             Divider()
 
+            if let error = viewModel.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundColor(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+            }
+
             // Input bar
             HStack(spacing: 12) {
                 TextField("Message...", text: $viewModel.newMessageText, axis: .vertical)
@@ -66,12 +75,16 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let uid = authViewModel.currentUser?.id {
+                viewModel.startChat(
+                    currentUserId: uid,
+                    otherUserId: otherUserId,
                     otherUserName: otherUserName,
                     senderProfileImageUrl: authViewModel.currentUser?.profileImageUrl,
                     otherUserProfileImageUrl: otherUserProfileImageUrl
                 )
             }
         }
+        .onDisappear {
             viewModel.stopListening()
         }
     }

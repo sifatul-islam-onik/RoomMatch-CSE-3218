@@ -1,6 +1,7 @@
 import Foundation
 import FirebaseAuth
 import Combine
+import CoreLocation
 
 @MainActor
 final class AuthViewModel: ObservableObject {
@@ -34,6 +35,9 @@ final class AuthViewModel: ObservableObject {
                     self?.needsProfileSetup = false
                     self?.pendingUID = nil
                     self?.isLoading = false
+                    // Don't carry one account's pin over to the next
+                    LocationManager.shared.searchCenter = nil
+                    LocationManager.shared.lastMapPosition = nil
                 }
             }
         }
@@ -119,6 +123,26 @@ final class AuthViewModel: ObservableObject {
             pendingUID = nil
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Saves the map pin as the user's location, or clears it when nil.
+    /// Returns false if the change could not be saved.
+    func updateLocation(_ coordinate: CLLocationCoordinate2D?) async -> Bool {
+        guard var user = currentUser else { return false }
+        // 0,0 means "no location" throughout the app
+        user.latitude = coordinate?.latitude ?? 0
+        user.longitude = coordinate?.longitude ?? 0
+        currentUser = user
+        do {
+            try await FirebaseService.shared.updateUserLocation(
+                uid: user.id,
+                latitude: user.latitude,
+                longitude: user.longitude
+            )
+            return true
+        } catch {
+            return false
         }
     }
 
