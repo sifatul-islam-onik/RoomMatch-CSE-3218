@@ -1,0 +1,48 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isUser(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Chat ids are "<uidA>_<uidB>" (see FirebaseService.chatId).
+    function isInChat(chatId) {
+      return request.auth != null && request.auth.uid in chatId.split('_');
+    }
+
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if isUser(uid) && request.resource.data.id == uid;
+    }
+
+    match /rooms/{roomId} {
+      function isValidRoom() {
+        return request.resource.data.id == roomId
+          && request.resource.data.price is number
+          && request.resource.data.price >= 0;
+      }
+
+      allow read: if request.auth != null;
+      allow create: if isUser(request.resource.data.ownerId) && isValidRoom();
+      allow update: if isUser(resource.data.ownerId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && isValidRoom();
+      allow delete: if isUser(resource.data.ownerId);
+    }
+
+    match /conversations/{chatId} {
+      allow read: if request.auth != null
+        && request.auth.uid in resource.data.participantIds;
+      allow create, update: if isInChat(chatId)
+        && request.resource.data.participantIds.size() == 2
+        && request.resource.data.participantIds.hasAll(chatId.split('_'));
+    }
+
+    match /chats/{chatId}/messages/{messageId} {
+      allow read: if isInChat(chatId);
+      allow create: if isInChat(chatId)
+        && request.resource.data.senderId == request.auth.uid;
+    }
+  }
+}
