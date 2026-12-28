@@ -6,6 +6,8 @@ struct MatchingService {
         // Return empty if no custom pin is placed (as per user requested fallback)
         guard let centerCBox = matchingCenter else { return [] }
         let center = centerCBox
+        // A taken or expired room says nothing about where someone is looking now
+        let allRooms = allRooms.filter { $0.isListed() }
         
         return candidates
             .filter { candidate in

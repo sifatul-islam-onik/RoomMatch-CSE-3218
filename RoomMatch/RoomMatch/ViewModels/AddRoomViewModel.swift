@@ -14,6 +14,13 @@ final class AddRoomViewModel: ObservableObject {
     @Published var didSave = false
     @Published var selectedImage: UIImage?
 
+    @Published var type: RoomType?
+    @Published var welcomes: [TenantType] = []
+    @Published var gateClosing: GateClosing?
+    @Published var guests: GuestRule?
+    @Published var monthlyBills = ""
+    @Published var advanceMonths: Int?
+
     /// The room being edited, or nil when posting a new one.
     let editingRoom: Room?
 
@@ -21,14 +28,41 @@ final class AddRoomViewModel: ObservableObject {
         editingRoom = room
         if let room {
             title = room.title
-            price = room.price.rounded() == room.price ? String(format: "%.0f", room.price) : String(room.price)
+            price = Self.text(for: room.price)
             description = room.description
             selectedCoordinate = room.coordinate
+            type = room.type
+            welcomes = room.welcomes
+            gateClosing = room.gateClosing
+            guests = room.guests
+            monthlyBills = room.monthlyBills.map { Self.text(for: $0) } ?? ""
+            advanceMonths = room.advanceMonths
         }
     }
 
-    var isValid: Bool {
-        !title.isEmpty && !price.isEmpty && selectedCoordinate != nil && (Double(price) ?? -1) >= 0
+    private static func text(for amount: Double) -> String {
+        amount.rounded() == amount ? String(format: "%.0f", amount) : String(amount)
+    }
+
+    /// What still has to be filled in before the room can be saved, or nil when it is ready.
+    var missingInfo: String? {
+        if selectedCoordinate == nil { return "Pin the room on the map." }
+        if title.isEmpty { return "Enter the room's address." }
+        if (Double(price) ?? -1) < 0 { return "Enter the monthly rent as a number." }
+        if type == nil { return "Choose whether this is a seat, a room or a flat." }
+        if advanceMonths == nil { return "Choose how much advance you ask for." }
+        if !monthlyBills.isEmpty && (Double(monthlyBills) ?? -1) < 0 { return "Enter the monthly bills as a number." }
+        return nil
+    }
+
+    var isValid: Bool { missingInfo == nil }
+
+    func toggle(_ tenant: TenantType) {
+        if welcomes.contains(tenant) {
+            welcomes.removeAll { $0 == tenant }
+        } else {
+            welcomes.append(tenant)
+        }
     }
 
     func saveRoom(ownerId: String, ownerName: String, ownerGender: String) async {
@@ -63,7 +97,15 @@ final class AddRoomViewModel: ObservableObject {
             ownerGender: ownerGender,
             createdAt: editingRoom?.createdAt ?? Date(),
             roomImageUrl: roomImageUrl,
-            roomImageFileId: roomImageFileId
+            roomImageFileId: roomImageFileId,
+            type: type,
+            welcomes: welcomes,
+            gateClosing: gateClosing,
+            guests: guests,
+            monthlyBills: Double(monthlyBills),
+            advanceMonths: advanceMonths,
+            isAvailable: editingRoom?.isAvailable ?? true,
+            confirmedAt: Date()
         )
 
         do {
@@ -87,5 +129,11 @@ final class AddRoomViewModel: ObservableObject {
         selectedCoordinate = nil
         selectedImage = nil
         errorMessage = nil
+        type = nil
+        welcomes = []
+        gateClosing = nil
+        guests = nil
+        monthlyBills = ""
+        advanceMonths = nil
     }
 }

@@ -67,8 +67,7 @@ struct AppUser: Identifiable, Codable, Equatable, Hashable {
 
     var budgetText: String {
         guard budget > 0 else { return "Not set" }
-        let amount = budget.formatted(.number.precision(.fractionLength(0)))
-        return "৳\(amount)\(budget >= Self.budgetLimit ? "+" : "")/mo"
+        return "\(budget.taka)\(budget >= Self.budgetLimit ? "+" : "")/mo"
     }
 
     var dictionary: [String: Any] {

@@ -19,6 +19,8 @@ struct ProfileScreen: View {
                             // Info cards
                             ProfileInfoSection(user: user)
 
+                            MyRoomsSection(ownerId: user.id)
+
                             // Sign out
                             Button(role: .destructive) {
                                 authViewModel.signOut()

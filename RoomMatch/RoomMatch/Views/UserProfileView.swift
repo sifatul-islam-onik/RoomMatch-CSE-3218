@@ -101,7 +101,7 @@ struct UserProfileView: View {
 
     private func fetchRooms(uid: String) async {
         do {
-            self.userRooms = try await FirebaseService.shared.fetchRooms(by: uid)
+            self.userRooms = try await FirebaseService.shared.fetchRooms(by: uid).filter { $0.isListed() }
         } catch {
             print("Error fetching user rooms: \(error.localizedDescription)")
         }

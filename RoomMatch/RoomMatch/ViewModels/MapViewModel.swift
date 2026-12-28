@@ -43,6 +43,14 @@ final class MapViewModel: ObservableObject {
         applyFilters()
     }
 
+    func setAvailability(_ room: Room, isAvailable: Bool) async {
+        do {
+            try await FirebaseService.shared.setAvailability(roomId: room.id, isAvailable: isAvailable)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func deleteRoom(_ room: Room) async {
         do {
             try await FirebaseService.shared.deleteRoom(roomId: room.id)

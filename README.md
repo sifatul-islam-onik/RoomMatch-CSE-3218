@@ -12,6 +12,9 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 - Explore map with room pins, live map interactions, and quick actions.
 - Search places using LocationIQ and reposition the map instantly.
 - Post a room with title, rent, description, map pin, and optional photo.
+- Honest listings: seat, room or flat, who is welcome, gate closing time, guest rules, bills and the total cost to move in. Anything the owner leaves out shows as "Not stated".
+- A warning on listings that ask for more than one month's advance.
+- Listings are hidden from other people when marked as taken, or after 30 days unless the owner confirms them.
 - Edit or delete your own rooms from the map.
 - Price range filtering (BDT 0 to BDT 20,000+).
 - Gender-aware room filtering and roommate matching.
@@ -99,7 +102,7 @@ The matching pipeline is implemented in the service layer and currently uses the
 
 - Requires a custom map pin as the matching center. The pin is saved to your profile, so nearby users can match with you even if you have not posted a room. Clearing the pin removes it.
 - Filters candidates to same-gender users (excluding self).
-- Keeps candidates whose pin or posted room is within a 5 km radius.
+- Keeps candidates whose pin or listed room is within a 5 km radius. Taken and expired rooms don't count.
 - Computes a score out of 100:
   - Proximity: up to 30 points
   - Sleep schedule: 20 points

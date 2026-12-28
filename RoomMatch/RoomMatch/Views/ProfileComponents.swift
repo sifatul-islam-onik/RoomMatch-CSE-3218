@@ -126,7 +126,7 @@ struct UserRoomCard: View {
                         .font(.headline)
                         .foregroundColor(.primary)
                     
-                    Text("Monthly Rent")
+                    Text(room.type.map { "\($0.rawValue) · Monthly Rent" } ?? "Monthly Rent")
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .textCase(.uppercase)

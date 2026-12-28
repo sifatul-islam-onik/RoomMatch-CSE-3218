@@ -30,6 +30,8 @@ struct MapScreen: View {
                         ForEach(viewModel.filteredRooms) { room in
                             Annotation(room.title, coordinate: room.coordinate) {
                                 RoomAnnotationView(room: room, isSelected: selectedRoom?.id == room.id)
+                                    // Only the owner sees a hidden room, so show that it is one
+                                    .opacity(room.isListed() ? 1 : 0.5)
                                     .onTapGesture { selectedRoom = room }
                             }
                         }
@@ -50,6 +52,7 @@ struct MapScreen: View {
                     
                     if let user = authViewModel.currentUser {
                         viewModel.filter.userGender = user.gender
+                        viewModel.filter.currentUserId = user.id
                         viewModel.applyFilters()
 
                         // Show the pin saved on the profile, so it can be seen and cleared
@@ -94,6 +97,7 @@ struct MapScreen: View {
                     RoomDetailCard(
                         room: room,
                         currentUserId: authViewModel.currentUser?.id ?? "",
+                        onSetAvailability: { await viewModel.setAvailability(room, isAvailable: $0) },
                         onDelete: { await viewModel.deleteRoom(room) },
                         onDismiss: { self.selectedRoom = nil }
                     )
@@ -308,13 +312,26 @@ struct RoomAnnotationView: View {
 struct RoomDetailCard: View {
     let room: Room
     let currentUserId: String
+    let onSetAvailability: (Bool) async -> Void
     let onDelete: () async -> Void
     let onDismiss: () -> Void
 
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var showEdit = false
+    @State private var showDetails = false
     @State private var showDeleteConfirmation = false
     @State private var isDeleting = false
+
+    private var rentText: String {
+        let rent = "\(room.price.taka)/mo"
+        guard let type = room.type else { return rent }
+        return "\(type.rawValue) · \(rent)"
+    }
+
+    private var moveInText: String {
+        guard let cost = room.moveInCost else { return "Advance not stated" }
+        return "\(cost.taka)\(room.monthlyBills == nil ? " + bills" : "") to move in"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -348,17 +365,27 @@ struct RoomDetailCard: View {
             }
 
             HStack {
-                Label("৳\(Int(room.price))/mo", systemImage: "circle.fill")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(rentText)
+                        .font(.subheadline.bold())
+                        .foregroundColor(.indigo)
+                    Text(moveInText)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+                Button("All details") { showDetails = true }
                     .font(.subheadline.bold())
                     .foregroundColor(.indigo)
-                Spacer()
             }
 
-            if !room.description.isEmpty {
-                Text(room.description)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(3)
+            if room.asksForLargeAdvance {
+                LargeAdvanceWarning()
+            }
+            if room.ownerId != currentUserId && !room.isListed() {
+                Text("This room is no longer available.")
+                    .font(.caption.bold())
+                    .foregroundColor(.red)
             }
 
             if room.ownerId != currentUserId {
@@ -407,6 +434,8 @@ struct RoomDetailCard: View {
                     }
                 }
             } else {
+                RoomAvailabilityControl(room: room, onChange: onSetAvailability)
+
                 HStack(spacing: 8) {
                     Button {
                         showEdit = true
@@ -439,6 +468,9 @@ struct RoomDetailCard: View {
         .background(.ultraThinMaterial)
         .cornerRadius(20)
         .shadow(color: .black.opacity(0.15), radius: 10)
+        .sheet(isPresented: $showDetails) {
+            RoomDetailsView(room: room)
+        }
         .sheet(isPresented: $showEdit) {
             AddRoomScreen(room: room)
                 .environmentObject(authViewModel)
@@ -576,6 +608,22 @@ struct FilterSheet: View {
                     .padding(.vertical, 4)
                 } header: {
                     Text("Price")
+                }
+
+                Section {
+                    Picker("Type", selection: $viewModel.filter.type) {
+                        Text("Any").tag(RoomType?.none)
+                        ForEach(RoomType.allCases, id: \.self) { Text($0.rawValue).tag(RoomType?.some($0)) }
+                    }
+                    Picker("Welcomes", selection: $viewModel.filter.tenant) {
+                        Text("Anyone").tag(TenantType?.none)
+                        ForEach(TenantType.allCases, id: \.self) { Text($0.rawValue).tag(TenantType?.some($0)) }
+                    }
+                    Toggle("One month's advance or less", isOn: $viewModel.filter.onlySmallAdvance)
+                } header: {
+                    Text("Details")
+                } footer: {
+                    Text("Rooms that don't state what you choose here are left out. Your own rooms always show.")
                 }
 
             }
