@@ -3,6 +3,7 @@ import SwiftUI
 struct MatchListScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = MatchViewModel()
+    @ObservedObject var blockStore = BlockStore.shared
     
     // Navigation state
     @State private var selectedUserForProfile: AppUser?
@@ -76,6 +77,13 @@ struct MatchListScreen: View {
             .refreshable {
                 if let user = authViewModel.currentUser {
                     await viewModel.loadMatches(for: user)
+                }
+            }
+            .onChange(of: blockStore.ids) {
+                Task {
+                    if let user = authViewModel.currentUser {
+                        await viewModel.loadMatches(for: user)
+                    }
                 }
             }
             .onChange(of: LocationManager.shared.searchCenter) { _ in

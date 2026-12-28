@@ -2,6 +2,7 @@ import SwiftUI
 
 struct UserProfileView: View {
     let userId: String?
+    @ObservedObject var blockStore = BlockStore.shared
     @State private var user: AppUser?
     @State private var userRooms: [Room] = []
     @State private var isLoading = false
@@ -45,20 +46,28 @@ struct UserProfileView: View {
                         }
                         
                         // Message button
-                        NavigationLink(destination: ChatScreen(
-                            otherUser: user,
-                            otherUserId: user.id,
-                            otherUserName: user.name
-                        )) {
-                            Label("Message \(user.name)", systemImage: "message.fill")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding()
-                                .background(Color.indigo)
-                                .cornerRadius(14)
+                        if blockStore.isBlocked(user.id) {
+                            Text("You blocked \(user.name). Unblock them from the menu above to send a message.")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 20)
+                        } else {
+                            NavigationLink(destination: ChatScreen(
+                                otherUser: user,
+                                otherUserId: user.id,
+                                otherUserName: user.name
+                            )) {
+                                Label("Message \(user.name)", systemImage: "message.fill")
+                                    .font(.headline)
+                                    .foregroundColor(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding()
+                                    .background(Color.indigo)
+                                    .cornerRadius(14)
+                            }
+                            .padding(.horizontal, 20)
                         }
-                        .padding(.horizontal, 20)
                     }
                     .padding(.bottom, 32)
                 }
@@ -74,6 +83,7 @@ struct UserProfileView: View {
         }
         .navigationTitle(user?.name ?? "Profile")
         .navigationBarTitleDisplayMode(.inline)
+        .safetyActions(userId: user?.id ?? "", userName: user?.name ?? "")
         .task {
             if let uid = userId {
                 if user == nil {

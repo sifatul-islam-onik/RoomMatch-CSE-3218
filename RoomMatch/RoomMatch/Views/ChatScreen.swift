@@ -3,6 +3,7 @@ import SwiftUI
 struct ChatScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = ChatViewModel()
+    @ObservedObject var blockStore = BlockStore.shared
 
     var otherUser: AppUser?
     var otherUserId: String
@@ -11,15 +12,20 @@ struct ChatScreen: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            VisitFirstBanner()
+
             // Messages
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 10) {
                         ForEach(viewModel.messages) { message in
-                            MessageBubble(
-                                message: message,
-                                isFromCurrentUser: message.senderId == authViewModel.currentUser?.id
-                            )
+                            let isMine = message.senderId == authViewModel.currentUser?.id
+                            VStack(spacing: 4) {
+                                MessageBubble(message: message, isFromCurrentUser: isMine)
+                                if !isMine && PaymentCheck.mentionsPayment(message.text) {
+                                    PaymentCaution()
+                                }
+                            }
                             .id(message.id)
                         }
                     }
@@ -46,33 +52,20 @@ struct ChatScreen: View {
                     .padding(.top, 8)
             }
 
-            // Input bar
-            HStack(spacing: 12) {
-                TextField("Message...", text: $viewModel.newMessageText, axis: .vertical)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(22)
-                    .lineLimit(5)
-
-                Button {
-                    Task {
-                        guard let user = authViewModel.currentUser else { return }
-                        await viewModel.sendMessage(senderId: user.id, senderName: user.name)
-                    }
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 34))
-                        .foregroundColor(viewModel.newMessageText.isEmpty ? .gray : .indigo)
-                }
-                .disabled(viewModel.newMessageText.isEmpty)
+            if blockStore.isBlocked(otherUserId) {
+                Text("You blocked \(otherUserName). Unblock them from the menu above to send a message.")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(16)
+            } else {
+                inputBar
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .background(Color(.systemBackground))
         }
         .navigationTitle(otherUserName)
         .navigationBarTitleDisplayMode(.inline)
+        .safetyActions(userId: otherUserId, userName: otherUserName)
         .onAppear {
             if let uid = authViewModel.currentUser?.id {
                 viewModel.startChat(
@@ -87,6 +80,32 @@ struct ChatScreen: View {
         .onDisappear {
             viewModel.stopListening()
         }
+    }
+
+    private var inputBar: some View {
+        HStack(spacing: 12) {
+            TextField("Message...", text: $viewModel.newMessageText, axis: .vertical)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color(.systemGray6))
+                .cornerRadius(22)
+                .lineLimit(5)
+
+            Button {
+                Task {
+                    guard let user = authViewModel.currentUser else { return }
+                    await viewModel.sendMessage(senderId: user.id, senderName: user.name)
+                }
+            } label: {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.system(size: 34))
+                    .foregroundColor(viewModel.newMessageText.isEmpty ? .gray : .indigo)
+            }
+            .disabled(viewModel.newMessageText.isEmpty)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color(.systemBackground))
     }
 }
 

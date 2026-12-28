@@ -3,20 +3,26 @@ import SwiftUI
 struct ChatListScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = ChatListViewModel()
+    @ObservedObject var blockStore = BlockStore.shared
+
+    private var conversations: [Conversation] {
+        let currentId = authViewModel.currentUser?.id ?? ""
+        return viewModel.conversations.filter { !blockStore.isBlocked($0.otherUserId(currentId: currentId)) }
+    }
 
     var body: some View {
         NavigationStack {
             Group {
-                if viewModel.isLoading && viewModel.conversations.isEmpty {
+                if viewModel.isLoading && conversations.isEmpty {
                     ProgressView("Loading messages...")
-                } else if viewModel.conversations.isEmpty {
+                } else if conversations.isEmpty {
                     ContentUnavailableView(
                         "No Conversations",
                         systemImage: "message.badge.slash",
                         description: Text("Find a roommate on the Map to start chatting!")
                     )
                 } else {
-                    List(viewModel.conversations) { conversation in
+                    List(conversations) { conversation in
                         let otherUserId = conversation.otherUserId(currentId: authViewModel.currentUser?.id ?? "")
                         let otherUserName = conversation.otherUserName(currentId: authViewModel.currentUser?.id ?? "")
                         

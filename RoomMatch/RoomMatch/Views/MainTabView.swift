@@ -37,5 +37,13 @@ struct MainTabView: View {
                 .tag(4)
         }
         .accentColor(.indigo)
+        .onAppear {
+            if let userId = authViewModel.currentUser?.id {
+                BlockStore.shared.start(userId: userId)
+            }
+        }
+        .onDisappear {
+            BlockStore.shared.stop()
+        }
     }
 }

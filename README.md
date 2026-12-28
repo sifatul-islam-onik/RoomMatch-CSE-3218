@@ -20,6 +20,8 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 - Gender-aware room filtering and roommate matching.
 - Match engine with compatibility score and category breakdown.
 - Real-time chat with unread counters backed by Firestore listeners.
+- Block and report people, and report rooms. Blocking is enforced by `firestore.rules`, so publish the rules for it to work.
+- Reminders in chat to visit before paying.
 - User profiles with editable lifestyle preferences and optional avatar upload.
 - Network-aware Firestore connectivity handling for smoother offline/online behavior.
 
@@ -120,6 +122,8 @@ Main collections used:
 - rooms
 - conversations
 - chats/{chatId}/messages
+- users/{userId}/blocked (private to that user)
+- reports (write-only from the app; read them in the Firebase console)
 
 Conversation docs store participant metadata, last message fields, profile image URLs, and unread counts per user.
 
