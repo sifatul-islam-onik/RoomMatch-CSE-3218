@@ -1,13 +1,6 @@
 import SwiftUI
 import MapKit
 
-// MARK: - LocationIQ response model (shared-safe private copy)
-private struct LIQPlace: Decodable {
-    let lat: String
-    let lon: String
-    let display_name: String
-}
-
 struct MapScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = MapViewModel()
@@ -20,10 +13,6 @@ struct MapScreen: View {
     @State private var searchQuery: String = ""
     @State private var isSearching: Bool = false
     @State private var searchError: String? = nil
-
-    private let locationIQKey: String = {
-        Bundle.main.infoDictionary?["LOCATIONIQ_API_KEY"] as? String ?? ""
-    }()
 
     var body: some View {
         NavigationStack {
@@ -47,9 +36,7 @@ struct MapScreen: View {
                     }
                     .onTapGesture { screenPoint in
                         if let coordinate = proxy.convert(screenPoint, from: .local) {
-                            withAnimation {
-                                locationManager.searchCenter = coordinate
-                            }
+                            setPin(coordinate)
                         }
                     }
                     .onMapCameraChange(frequency: .continuous) { context in
@@ -64,6 +51,14 @@ struct MapScreen: View {
                     if let user = authViewModel.currentUser {
                         viewModel.userGender = user.gender
                         viewModel.applyFilters()
+
+                        // Show the pin saved on the profile, so it can be seen and cleared
+                        if locationManager.searchCenter == nil, user.latitude != 0 || user.longitude != 0 {
+                            locationManager.searchCenter = CLLocationCoordinate2D(
+                                latitude: user.latitude,
+                                longitude: user.longitude
+                            )
+                        }
                     }
                     
                     // Priority 1: Restore last map position if available
@@ -94,12 +89,17 @@ struct MapScreen: View {
                 }
 
                 // ── Bottom sheet for selected room ────────────────────────
-                if let room = selectedRoom {
-                    RoomDetailCard(room: room, currentUserId: authViewModel.currentUser?.id ?? "") {
-                        selectedRoom = nil
-                    }
+                // Looked up in the live list so edits show and deleted rooms close
+                if let selectedRoom, let room = viewModel.rooms.first(where: { $0.id == selectedRoom.id }) {
+                    RoomDetailCard(
+                        room: room,
+                        currentUserId: authViewModel.currentUser?.id ?? "",
+                        onDelete: { await viewModel.deleteRoom(room) },
+                        onDismiss: { self.selectedRoom = nil }
+                    )
+                    .id(room.id)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .animation(.spring(), value: selectedRoom?.id)
+                    .animation(.spring(), value: room.id)
                     .padding(.horizontal, 16)
                     .padding(.bottom, 100)
                 }
@@ -113,9 +113,7 @@ struct MapScreen: View {
                             // Clear Search Center Button
                             if locationManager.searchCenter != nil {
                                 Button {
-                                    withAnimation {
-                                        locationManager.searchCenter = nil
-                                    }
+                                    setPin(nil)
                                 } label: {
                                     Image(systemName: "mappin.slash")
                                         .font(.system(size: 20, weight: .bold))
@@ -218,6 +216,28 @@ struct MapScreen: View {
             .sheet(isPresented: $showFilter) {
                 FilterSheet(viewModel: viewModel)
             }
+            .alert("Something went wrong", isPresented: Binding(
+                get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil } }
+            )) {
+                Button("OK", role: .cancel) { }
+            } message: {
+                Text(viewModel.errorMessage ?? "")
+            }
+        }
+    }
+
+    // MARK: - Pin
+    /// Moves (or clears) the search pin and saves it to the profile, which is
+    /// what lets nearby users match with someone who has not posted a room.
+    private func setPin(_ coordinate: CLLocationCoordinate2D?) {
+        withAnimation {
+            locationManager.searchCenter = coordinate
+        }
+        Task {
+            if await !authViewModel.updateLocation(coordinate) {
+                viewModel.errorMessage = "Your pin could not be saved. Please try again."
+            }
         }
     }
 
@@ -230,39 +250,15 @@ struct MapScreen: View {
         searchError = nil
         defer { isSearching = false }
 
-        guard var components = URLComponents(string: "https://us1.locationiq.com/v1/search")
-        else { return }
-
-        components.queryItems = [
-            URLQueryItem(name: "key",    value: locationIQKey),
-            URLQueryItem(name: "q",      value: query),
-            URLQueryItem(name: "format", value: "json"),
-            URLQueryItem(name: "limit",  value: "1")
-        ]
-
-        guard let url = components.url else { return }
-
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-
-            if let http = response as? HTTPURLResponse, http.statusCode != 200 {
-                searchError = "No results found."
-                return
-            }
-
-            let places = try JSONDecoder().decode([LIQPlace].self, from: data)
-            guard
-                let first = places.first,
-                let lat = Double(first.lat),
-                let lon = Double(first.lon)
-            else {
+            guard let coordinate = try await LocationIQService.search(query) else {
                 searchError = "No results found."
                 return
             }
 
             withAnimation {
                 position = .region(MKCoordinateRegion(
-                    center: CLLocationCoordinate2D(latitude: lat, longitude: lon),
+                    center: coordinate,
                     span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
                 ))
             }
@@ -312,10 +308,13 @@ struct RoomAnnotationView: View {
 struct RoomDetailCard: View {
     let room: Room
     let currentUserId: String
+    let onDelete: () async -> Void
     let onDismiss: () -> Void
 
     @EnvironmentObject var authViewModel: AuthViewModel
-    @State private var navigateToChat = false
+    @State private var showEdit = false
+    @State private var showDeleteConfirmation = false
+    @State private var isDeleting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -407,12 +406,55 @@ struct RoomDetailCard: View {
                             .cornerRadius(12)
                     }
                 }
+            } else {
+                HStack(spacing: 8) {
+                    Button {
+                        showEdit = true
+                    } label: {
+                        Label("Edit", systemImage: "pencil")
+                            .font(.subheadline.bold())
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(10)
+                            .background(Color.indigo)
+                            .cornerRadius(12)
+                    }
+
+                    Button(role: .destructive) {
+                        showDeleteConfirmation = true
+                    } label: {
+                        Label("Delete", systemImage: "trash")
+                            .font(.subheadline.bold())
+                            .foregroundColor(.red)
+                            .frame(maxWidth: .infinity)
+                            .padding(10)
+                            .background(Color.red.opacity(0.1))
+                            .cornerRadius(12)
+                    }
+                }
+                .disabled(isDeleting)
             }
         }
         .padding(16)
         .background(.ultraThinMaterial)
         .cornerRadius(20)
         .shadow(color: .black.opacity(0.15), radius: 10)
+        .sheet(isPresented: $showEdit) {
+            AddRoomScreen(room: room)
+                .environmentObject(authViewModel)
+        }
+        .confirmationDialog("Delete this room?", isPresented: $showDeleteConfirmation, titleVisibility: .visible) {
+            Button("Delete Room", role: .destructive) {
+                Task {
+                    isDeleting = true
+                    await onDelete()
+                    isDeleting = false
+                }
+            }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This can't be undone.")
+        }
     }
 }
 
@@ -509,7 +551,7 @@ struct FilterSheet: View {
                             Label("Price Range", systemImage: "tag.fill")
                                 .font(.subheadline.bold())
                             Spacer()
-                            Text("৳\(Int(viewModel.minPrice)) – ৳\(Int(viewModel.maxPrice))")
+                            Text("৳\(Int(viewModel.minPrice)) – ৳\(Int(viewModel.maxPrice))\(viewModel.maxPrice >= MapViewModel.priceLimit ? "+" : "")")
                                 .font(.subheadline.bold())
                                 .foregroundColor(.indigo)
                         }
@@ -517,7 +559,7 @@ struct FilterSheet: View {
                         RangeSlider(
                             low: $viewModel.minPrice,
                             high: $viewModel.maxPrice,
-                            bounds: 0...20000,
+                            bounds: 0...MapViewModel.priceLimit,
                             step: 100
                         )
                         .frame(height: 28)
@@ -526,7 +568,7 @@ struct FilterSheet: View {
                         HStack {
                             Text("৳0")
                             Spacer()
-                            Text("৳20,000")
+                            Text("৳20,000+")
                         }
                         .font(.caption)
                         .foregroundColor(.secondary)

@@ -37,6 +37,15 @@ struct ChatScreen: View {
 
             Divider()
 
+            if let error = viewModel.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundColor(.red)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+            }
+
             // Input bar
             HStack(spacing: 12) {
                 TextField("Message...", text: $viewModel.newMessageText, axis: .vertical)

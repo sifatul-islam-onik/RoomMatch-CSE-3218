@@ -1,13 +1,6 @@
 import SwiftUI
 import MapKit
 
-// MARK: - LocationIQ response model
-private struct LocationIQPlace: Decodable {
-    let lat: String
-    let lon: String
-    let display_name: String
-}
-
 // MARK: - MapPicker
 struct MapPicker: View {
     @Binding var selection: CLLocationCoordinate2D?
@@ -19,11 +12,6 @@ struct MapPicker: View {
     @State private var searchQuery: String = ""
     @State private var isSearching: Bool = false
     @State private var searchError: String? = nil
-
-    // Read from Info.plist (injected via Secrets.xcconfig)
-    private let locationIQKey: String = {
-        Bundle.main.infoDictionary?["LOCATIONIQ_API_KEY"] as? String ?? ""
-    }()
 
     init(
         selection: Binding<CLLocationCoordinate2D?>,
@@ -134,38 +122,12 @@ struct MapPicker: View {
         searchError = nil
         defer { isSearching = false }
 
-        guard var components = URLComponents(string: "https://us1.locationiq.com/v1/search")
-        else { return }
-
-        components.queryItems = [
-            URLQueryItem(name: "key",    value: locationIQKey),
-            URLQueryItem(name: "q",      value: query),
-            URLQueryItem(name: "format", value: "json"),
-            URLQueryItem(name: "limit",  value: "1")
-        ]
-
-        guard let url = components.url else { return }
-
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-
-            if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+            guard let newCoord = try await LocationIQService.search(query) else {
                 searchError = "No results found."
                 return
             }
 
-            let places = try JSONDecoder().decode([LocationIQPlace].self, from: data)
-
-            guard
-                let first = places.first,
-                let lat = Double(first.lat),
-                let lon = Double(first.lon)
-            else {
-                searchError = "No results found."
-                return
-            }
-
-            let newCoord = CLLocationCoordinate2D(latitude: lat, longitude: lon)
             lastInternalCoordinate = newCoord
             selection = newCoord
             

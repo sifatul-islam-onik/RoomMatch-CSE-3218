@@ -25,38 +25,31 @@ struct MatchingService {
             .sorted { $0.score > $1.score }
     }
 
-    private static func computeScore(center: CLLocationCoordinate2D, from user: AppUser, to candidate: AppUser, candidateRooms: [Room]) -> (Int, [String: Int]) {
-        var total = 0
-        var breakdown: [String: Int] = [:]
-
+    private static func computeScore(center: CLLocationCoordinate2D, from user: AppUser, to candidate: AppUser, candidateRooms: [Room]) -> (Int, [ScoreComponent]) {
         // Proximity scoring (max 40 pts) relative to center
         let distance = calculateDistance(center: center, to: candidate, candidateRooms: candidateRooms)
-        let proximScore: Int
-        if distance < 1000 { proximScore = 40 }
-        else if distance < 2000 { proximScore = 30 }
-        else if distance < 3500 { proximScore = 20 }
-        else if distance <= 5000 { proximScore = 10 }
-        else { proximScore = 0 }
-        
-        breakdown["Proximity"] = proximScore
-        total += proximScore
+        let proximityScore: Int
+        if distance < 1000 { proximityScore = 40 }
+        else if distance < 2000 { proximityScore = 30 }
+        else if distance < 3500 { proximityScore = 20 }
+        else if distance <= 5000 { proximityScore = 10 }
+        else { proximityScore = 0 }
 
-        // Sleep schedule (max 25 pts)
-        let sleepScore = user.sleepSchedule == candidate.sleepSchedule ? 25 : 0
-        breakdown["Sleep Schedule"] = sleepScore
-        total += sleepScore
+        // The maximums add up to 100
+        let breakdown = [
+            ScoreComponent(label: "Proximity", points: proximityScore, maxPoints: 40),
+            ScoreComponent(label: "Sleep", points: user.sleepSchedule == candidate.sleepSchedule ? 20 : 0, maxPoints: 20),
+            ScoreComponent(label: "Smoking", points: user.smoking == candidate.smoking ? 15 : 0, maxPoints: 15),
+            ScoreComponent(label: "Cleanliness", points: cleanlinessScore(user.cleanliness, candidate.cleanliness), maxPoints: 15),
+            ScoreComponent(label: "Pets", points: user.pets == candidate.pets ? 10 : 0, maxPoints: 10)
+        ]
+        return (breakdown.reduce(0) { $0 + $1.points }, breakdown)
+    }
 
-        // Smoking (max 20 pts)
-        let smokingScore = user.smoking == candidate.smoking ? 20 : 0
-        breakdown["Smoking"] = smokingScore
-        total += smokingScore
-
-        // Pets (max 15 pts)
-        let petsScore = user.pets == candidate.pets ? 15 : 0
-        breakdown["Pets"] = petsScore
-        total += petsScore
-
-        return (total, breakdown)
+    /// Full points for the same level, about half for one level apart, none for low vs high.
+    private static func cleanlinessScore(_ a: CleanlinessLevel, _ b: CleanlinessLevel) -> Int {
+        if a == b { return 15 }
+        return a == .medium || b == .medium ? 7 : 0
     }
     
     private static func calculateDistance(center: CLLocationCoordinate2D, to candidate: AppUser, candidateRooms: [Room]) -> Double {
