@@ -1,5 +1,4 @@
 import Foundation
-import FirebaseFirestore
 
 enum SleepSchedule: String, Codable, CaseIterable {
     case early = "Early Bird"

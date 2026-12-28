@@ -11,16 +11,9 @@ final class MapViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    /// Top of the price slider. At this value there is no upper limit.
-    static let priceLimit: Double = 20000
-
-    // Filter fields
-    @Published var minPrice: Double = 0
-    @Published var maxPrice: Double = MapViewModel.priceLimit
+    @Published var filter = RoomFilter()
 
     @Published var showFilterSheet = false
-    
-    var userGender: String?
 
     private var listener: ListenerRegistration?
 
@@ -42,23 +35,11 @@ final class MapViewModel: ObservableObject {
     }
 
     func applyFilters() {
-        // Filter by price AND gender
-        filteredRooms = rooms.filter { room in
-            let priceMatch = room.price >= minPrice && (room.price <= maxPrice || maxPrice >= Self.priceLimit)
-            
-            if let userGender = userGender {
-                // Only show rooms where owner gender matches user gender
-                // Legacy rooms without ownerGender will default to Male (as seen in Room.from)
-                return priceMatch && room.ownerGender == userGender
-            }
-            
-            return priceMatch
-        }
+        filteredRooms = rooms.filter { filter.matches($0) }
     }
 
     func resetFilters() {
-        minPrice = 0
-        maxPrice = Self.priceLimit
+        filter.reset()
         applyFilters()
     }
 

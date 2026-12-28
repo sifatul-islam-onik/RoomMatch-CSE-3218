@@ -49,7 +49,7 @@ struct MapScreen: View {
                     locationManager.requestPermission()
                     
                     if let user = authViewModel.currentUser {
-                        viewModel.userGender = user.gender
+                        viewModel.filter.userGender = user.gender
                         viewModel.applyFilters()
 
                         // Show the pin saved on the profile, so it can be seen and cleared
@@ -551,15 +551,15 @@ struct FilterSheet: View {
                             Label("Price Range", systemImage: "tag.fill")
                                 .font(.subheadline.bold())
                             Spacer()
-                            Text("৳\(Int(viewModel.minPrice)) – ৳\(Int(viewModel.maxPrice))\(viewModel.maxPrice >= MapViewModel.priceLimit ? "+" : "")")
+                            Text("৳\(Int(viewModel.filter.minPrice)) – ৳\(Int(viewModel.filter.maxPrice))\(viewModel.filter.maxPrice >= RoomFilter.priceLimit ? "+" : "")")
                                 .font(.subheadline.bold())
                                 .foregroundColor(.indigo)
                         }
 
                         RangeSlider(
-                            low: $viewModel.minPrice,
-                            high: $viewModel.maxPrice,
-                            bounds: 0...MapViewModel.priceLimit,
+                            low: $viewModel.filter.minPrice,
+                            high: $viewModel.filter.maxPrice,
+                            bounds: 0...RoomFilter.priceLimit,
                             step: 100
                         )
                         .frame(height: 28)
