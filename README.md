@@ -8,7 +8,7 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 
 ## Core Features
 
-- Email/password authentication with Firebase Auth.
+- Email/password authentication with Firebase Auth, including password reset.
 - Explore map with room pins, live map interactions, and quick actions.
 - Search places using LocationIQ and reposition the map instantly.
 - Post a room with title, rent, description, map pin, and optional photo.

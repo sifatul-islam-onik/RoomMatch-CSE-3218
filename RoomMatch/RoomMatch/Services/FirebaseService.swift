@@ -166,6 +166,10 @@ final class FirebaseService {
         return result.user.uid
     }
 
+    func sendPasswordReset(email: String) async throws {
+        try await Auth.auth().sendPasswordReset(withEmail: email)
+    }
+
     func signOut() throws {
         try Auth.auth().signOut()
     }
@@ -214,6 +218,23 @@ final class FirebaseService {
             .whereField("ownerId", isEqualTo: ownerId)
             .getDocuments()
         return snapshot.documents.compactMap { Room.from($0.data()) }
+    }
+
+    /// Copies the owner's current name and gender onto the rooms they have posted.
+    func syncOwnerDetails(of user: AppUser) async throws {
+        let outdated = try await fetchRooms(by: user.id).filter {
+            $0.ownerName != user.name || $0.ownerGender != user.gender
+        }
+        guard !outdated.isEmpty else { return }
+
+        let batch = db.batch()
+        for room in outdated {
+            batch.updateData(
+                ["ownerName": user.name, "ownerGender": user.gender],
+                forDocument: db.collection("rooms").document(room.id)
+            )
+        }
+        try await batch.commit()
     }
 
     func deleteRoom(roomId: String) async throws {

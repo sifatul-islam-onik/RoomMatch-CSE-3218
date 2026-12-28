@@ -9,6 +9,7 @@ final class AuthViewModel: ObservableObject {
     @Published var isLoading = true
     @Published var isAuthenticating = false
     @Published var errorMessage: String?
+    @Published var infoMessage: String?
     /// True when Firebase Auth is signed in but no Firestore profile exists yet
     @Published var needsProfileSetup = false
     private(set) var pendingUID: String?
@@ -66,6 +67,7 @@ final class AuthViewModel: ObservableObject {
         defer { isAuthenticating = false }
 
         errorMessage = nil
+        infoMessage = nil
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -83,6 +85,7 @@ final class AuthViewModel: ObservableObject {
         defer { isAuthenticating = false }
 
         errorMessage = nil
+        infoMessage = nil
         let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedPassword = password.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -96,6 +99,27 @@ final class AuthViewModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    func resetPassword(email: String) async {
+        errorMessage = nil
+        infoMessage = nil
+        let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedEmail.isEmpty else {
+            errorMessage = "Enter your email above, then tap Forgot password again."
+            return
+        }
+
+        do {
+            try await FirebaseService.shared.sendPasswordReset(email: trimmedEmail)
+        } catch {
+            // Don't reveal whether an email is registered
+            guard (error as NSError).code == AuthErrorCode.userNotFound.rawValue else {
+                errorMessage = error.localizedDescription
+                return
+            }
+        }
+        infoMessage = "If an account exists for \(trimmedEmail), a reset link is on its way. Check your spam folder too."
     }
 
     /// Called when user has an Auth account but no Firestore profile (orphaned account)
@@ -153,6 +177,12 @@ final class AuthViewModel: ObservableObject {
             currentUser = user
         } catch {
             errorMessage = error.localizedDescription
+            return
+        }
+        do {
+            try await FirebaseService.shared.syncOwnerDetails(of: user)
+        } catch {
+            errorMessage = "Your profile was saved, but your posted rooms could not be updated. Please save again."
         }
     }
 }
