@@ -62,7 +62,9 @@ RoomMatch-CSE-3218/
   firebase.json
   firestore.rules
   RoomMatch/
+    Package.swift
     Secrets.example.xcconfig
+    Tests/
     RoomMatch/
       Models/
       Services/
@@ -144,6 +146,16 @@ Conversation docs store participant metadata, last message fields, profile image
 1. Select the `RoomMatch` scheme.
 2. Choose an iOS Simulator target.
 3. Press Run in Xcode.
+
+## Tests
+
+The matching, filter and model logic is tested without a simulator:
+
+```bash
+swift test --package-path RoomMatch
+```
+
+GitHub runs the tests and builds the app for pull requests to `main`, and for any push whose latest commit message contains `[build]`.
 
 ## Notes
 
