@@ -112,6 +112,7 @@ struct AddRoomScreen: View {
                     VStack(spacing: 14) {
                         RMTextField(label: "Room Address", text: $viewModel.title, icon: "house")
                         RMTextField(label: "Monthly Rent (৳)", text: $viewModel.price, icon: "dollarsign.circle", keyboard: .decimalPad)
+                        RoomDetailsForm(viewModel: viewModel)
                         ZStack(alignment: .topLeading) {
                             TextEditor(text: $viewModel.description)
                                 .frame(minHeight: 100)
@@ -130,6 +131,12 @@ struct AddRoomScreen: View {
 
                     if let err = viewModel.errorMessage {
                         Text(err).font(.caption).foregroundColor(.red)
+                    }
+
+                    if let missing = viewModel.missingInfo {
+                        Text(missing)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                     }
 
                     Button {

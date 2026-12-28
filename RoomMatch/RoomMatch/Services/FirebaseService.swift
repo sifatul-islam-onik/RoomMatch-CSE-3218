@@ -220,6 +220,14 @@ final class FirebaseService {
         return snapshot.documents.compactMap { Room.from($0.data()) }
     }
 
+    /// Marks a room as available or taken. Either way the 30 days start again from now.
+    func setAvailability(roomId: String, isAvailable: Bool) async throws {
+        try await db.collection("rooms").document(roomId).updateData([
+            "isAvailable": isAvailable,
+            "confirmedAt": Date().timeIntervalSince1970
+        ])
+    }
+
     /// Copies the owner's current name and gender onto the rooms they have posted.
     func syncOwnerDetails(of user: AppUser) async throws {
         let outdated = try await fetchRooms(by: user.id).filter {

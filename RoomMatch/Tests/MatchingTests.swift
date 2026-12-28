@@ -63,6 +63,13 @@ struct MatchingTests {
         #expect(result.map(\.id) == ["a"])
     }
 
+    @Test func takenAndExpiredRoomsDoNotCountAsLocation() {
+        let taken = Room(latitude: pin.latitude, longitude: pin.longitude, ownerId: "a", isAvailable: false)
+        let expired = Room(latitude: pin.latitude, longitude: pin.longitude, ownerId: "b", createdAt: .distantPast)
+        let result = match(user("me"), user("a", metres: nil), user("b", metres: nil), rooms: [taken, expired])
+        #expect(result.isEmpty)
+    }
+
     // MARK: - Score
 
     @Test func identicalPeopleScore100WithBudgets() {
