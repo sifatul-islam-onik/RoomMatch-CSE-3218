@@ -33,12 +33,12 @@ final class MapViewModel: ObservableObject {
         listener = FirebaseService.shared.listenToRooms { [weak self] rooms in
             Task { @MainActor in
                 self?.rooms = rooms
-                self?.applyFilters(userGender: self?.userGender)
+                self?.applyFilters()
             }
         }
     }
 
-    func applyFilters(userGender: String? = nil) {
+    func applyFilters() {
         // Filter by price AND gender
         filteredRooms = rooms.filter { room in
             let priceMatch = room.price >= minPrice && room.price <= maxPrice
@@ -53,10 +53,10 @@ final class MapViewModel: ObservableObject {
         }
     }
 
-    func resetFilters(userGender: String? = nil) {
+    func resetFilters() {
         minPrice = 0
         maxPrice = 20000
-        applyFilters(userGender: userGender)
+        applyFilters()
     }
 
     func deleteRoom(_ room: Room) async {

@@ -227,9 +227,11 @@ struct EditProfileSheet: View {
                 }
             }
             .confirmationDialog("Select Source", isPresented: $showActionSheet, titleVisibility: .visible) {
-                Button("Camera") {
-                    imageSource = .camera
-                    showImagePicker = true
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Camera") {
+                        imageSource = .camera
+                        showImagePicker = true
+                    }
                 }
                 Button("Photo Library") {
                     imageSource = .photoLibrary

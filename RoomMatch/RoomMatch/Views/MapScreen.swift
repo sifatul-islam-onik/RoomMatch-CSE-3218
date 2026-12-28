@@ -63,7 +63,7 @@ struct MapScreen: View {
                     
                     if let user = authViewModel.currentUser {
                         viewModel.userGender = user.gender
-                        viewModel.applyFilters(userGender: user.gender)
+                        viewModel.applyFilters()
                     }
                     
                     // Priority 1: Restore last map position if available

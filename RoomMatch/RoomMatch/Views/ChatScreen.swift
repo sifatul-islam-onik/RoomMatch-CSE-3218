@@ -66,12 +66,16 @@ struct ChatScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let uid = authViewModel.currentUser?.id {
+                viewModel.startChat(
+                    currentUserId: uid,
+                    otherUserId: otherUserId,
                     otherUserName: otherUserName,
                     senderProfileImageUrl: authViewModel.currentUser?.profileImageUrl,
                     otherUserProfileImageUrl: otherUserProfileImageUrl
                 )
             }
         }
+        .onDisappear {
             viewModel.stopListening()
         }
     }
