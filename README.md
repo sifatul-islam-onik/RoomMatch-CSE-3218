@@ -99,11 +99,13 @@ The matching pipeline is implemented in the service layer and currently uses the
 - Filters candidates to same-gender users (excluding self).
 - Keeps candidates whose pin or posted room is within a 5 km radius.
 - Computes a score out of 100:
-  - Proximity: up to 40 points
+  - Proximity: up to 30 points
   - Sleep schedule: 20 points
   - Smoking preference: 15 points
-  - Cleanliness: 15 points (7 when one level apart)
+  - Budget: 15 points when the smaller budget is at least 80% of the larger, 8 points from 60%
+  - Cleanliness: 10 points (5 when one level apart)
   - Pets preference: 10 points
+- If either person has not set a budget, it is left out and the score is scaled from the remaining 85 points.
 
 ## Firebase Data Model
 

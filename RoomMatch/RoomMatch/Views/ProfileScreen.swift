@@ -172,6 +172,23 @@ struct EditProfileSheet: View {
                     Toggle("Pets", isOn: $user.pets)
                 }
 
+                Section {
+                    HStack {
+                        Text("Monthly Budget")
+                        Spacer()
+                        Text(user.budgetText)
+                            .foregroundColor(.secondary)
+                    }
+                    Slider(value: $user.budget, in: 0...AppUser.budgetLimit, step: 1000)
+                        .tint(.indigo)
+                        .accessibilityLabel("Monthly budget")
+                        .accessibilityValue(user.budgetText)
+                } header: {
+                    Text("Budget")
+                } footer: {
+                    Text("Used to match you with roommates and shown on your profile. Slide to the left end to leave it unset.")
+                }
+
                 if let err = authViewModel.errorMessage {
                     Section {
                         Text(err)
