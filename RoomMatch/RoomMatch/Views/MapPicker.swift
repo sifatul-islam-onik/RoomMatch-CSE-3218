@@ -3,8 +3,12 @@ import MapKit
 
 // MARK: - MapPicker
 struct MapPicker: View {
+    /// Dhaka, used until the user's own location is known
+    private static let fallbackCenter = CLLocationCoordinate2D(latitude: 23.8103, longitude: 90.4125)
+
     @Binding var selection: CLLocationCoordinate2D?
     @State private var position: MapCameraPosition
+    @State private var hasCentered = false
     private let initialZoomDelta: CLLocationDegrees
     private let focusZoomDelta: CLLocationDegrees
 
@@ -21,7 +25,7 @@ struct MapPicker: View {
         self._selection = selection
         self.initialZoomDelta = initialZoomDelta
         self.focusZoomDelta = focusZoomDelta
-        let initialCoord = selection.wrappedValue ?? CLLocationCoordinate2D(latitude: 37.7749, longitude: -122.4194)
+        let initialCoord = selection.wrappedValue ?? Self.fallbackCenter
         _position = State(initialValue: .region(MKCoordinateRegion(
             center: initialCoord,
             span: MKCoordinateSpan(latitudeDelta: initialZoomDelta, longitudeDelta: initialZoomDelta)
@@ -97,6 +101,15 @@ struct MapPicker: View {
                 .contentShape(Rectangle()) // Ensure tap is captured across the map
             }
             .cornerRadius(12)
+            .onAppear {
+                // Start at the user's location, once, unless a pin is already set
+                guard !hasCentered, selection == nil, let userLocation = LocationManager.shared.userLocation else { return }
+                hasCentered = true
+                position = .region(MKCoordinateRegion(
+                    center: userLocation,
+                    span: MKCoordinateSpan(latitudeDelta: initialZoomDelta, longitudeDelta: initialZoomDelta)
+                ))
+            }
             .onChange(of: selection) { old, new in
                 // Only move camera if changed externally (not via map tap)
                 if let new, new != lastInternalCoordinate {

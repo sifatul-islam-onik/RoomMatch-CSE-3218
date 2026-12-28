@@ -8,6 +8,7 @@ struct AuthView: View {
     @State private var name = ""
     @State private var age = ""
     @State private var gender = "Male"
+    @State private var isSendingReset = false
 
     let genders = ["Male", "Female"]
 
@@ -42,6 +43,10 @@ struct AuthView: View {
                     }
                     .pickerStyle(.segmented)
                     .padding(.top, 8)
+                    .onChange(of: isLogin) {
+                        authViewModel.errorMessage = nil
+                        authViewModel.infoMessage = nil
+                    }
 
                     // Form
                     VStack(spacing: 16) {
@@ -60,6 +65,20 @@ struct AuthView: View {
 
                         RMTextField(label: "Email", text: $email, icon: "envelope", keyboard: .emailAddress)
                         RMTextField(label: "Password", text: $password, icon: "lock", isSecure: true)
+
+                        if isLogin {
+                            Button("Forgot password?") {
+                                Task {
+                                    isSendingReset = true
+                                    await authViewModel.resetPassword(email: email)
+                                    isSendingReset = false
+                                }
+                            }
+                            .font(.subheadline)
+                            .foregroundColor(.indigo)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .disabled(isSendingReset || authViewModel.isAuthenticating)
+                        }
                     }
 
                     // Error
@@ -67,6 +86,13 @@ struct AuthView: View {
                         Text(err)
                             .font(.caption)
                             .foregroundColor(.red)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    if let info = authViewModel.infoMessage {
+                        Text(info)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
                     }
 
