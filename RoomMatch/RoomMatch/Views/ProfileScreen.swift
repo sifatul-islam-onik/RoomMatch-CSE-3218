@@ -21,6 +21,21 @@ struct ProfileScreen: View {
 
                             MyRoomsSection(ownerId: user.id)
 
+                            NavigationLink(destination: BlockedUsersView()) {
+                                HStack {
+                                    Label("Blocked people", systemImage: "hand.raised")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.bold())
+                                        .foregroundColor(.secondary)
+                                }
+                                .padding()
+                                .background(Color(.systemGray6))
+                                .cornerRadius(14)
+                            }
+                            .buttonStyle(.plain)
+                            .padding(.horizontal, 20)
+
                             // Sign out
                             Button(role: .destructive) {
                                 authViewModel.signOut()

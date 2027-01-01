@@ -15,7 +15,7 @@ final class MatchViewModel: ObservableObject {
             
             matches = MatchingService.match(
                 currentUser: user,
-                candidates: allUsers,
+                candidates: allUsers.filter { !BlockStore.shared.isBlocked($0.id) },
                 allRooms: allRooms,
                 matchingCenter: LocationManager.shared.searchCenter
             )

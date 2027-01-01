@@ -5,6 +5,7 @@ struct MapScreen: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @StateObject private var viewModel = MapViewModel()
     @StateObject private var locationManager = LocationManager.shared
+    @ObservedObject var blockStore = BlockStore.shared
     @State private var position: MapCameraPosition = .automatic
     @State private var showFilter = false
     @State private var selectedRoom: Room?
@@ -53,6 +54,7 @@ struct MapScreen: View {
                     if let user = authViewModel.currentUser {
                         viewModel.filter.userGender = user.gender
                         viewModel.filter.currentUserId = user.id
+                        viewModel.filter.blockedUserIds = blockStore.ids
                         viewModel.applyFilters()
 
                         // Show the pin saved on the profile, so it can be seen and cleared
@@ -93,7 +95,8 @@ struct MapScreen: View {
 
                 // ── Bottom sheet for selected room ────────────────────────
                 // Looked up in the live list so edits show and deleted rooms close
-                if let selectedRoom, let room = viewModel.rooms.first(where: { $0.id == selectedRoom.id }) {
+                if let selectedRoom, let room = viewModel.rooms.first(where: { $0.id == selectedRoom.id }),
+                   !blockStore.isBlocked(room.ownerId) {
                     RoomDetailCard(
                         room: room,
                         currentUserId: authViewModel.currentUser?.id ?? "",
@@ -216,6 +219,10 @@ struct MapScreen: View {
                         Label("Filter", systemImage: "slider.horizontal.3")
                     }
                 }
+            }
+            .onChange(of: blockStore.ids) {
+                viewModel.filter.blockedUserIds = blockStore.ids
+                viewModel.applyFilters()
             }
             .sheet(isPresented: $showFilter) {
                 FilterSheet(viewModel: viewModel)
@@ -470,6 +477,7 @@ struct RoomDetailCard: View {
         .shadow(color: .black.opacity(0.15), radius: 10)
         .sheet(isPresented: $showDetails) {
             RoomDetailsView(room: room)
+                .environmentObject(authViewModel)
         }
         .sheet(isPresented: $showEdit) {
             AddRoomScreen(room: room)

@@ -257,6 +257,40 @@ final class FirebaseService {
         }
     }
 
+    // MARK: - Safety
+
+    private func blockedUsers(of userId: String) -> CollectionReference {
+        db.collection("users").document(userId).collection("blocked")
+    }
+
+    func listenToBlockedUsers(of userId: String, onChange: @escaping ([BlockedUser]) -> Void) -> ListenerRegistration {
+        blockedUsers(of: userId).addSnapshotListener { snapshot, error in
+            if let error {
+                print("Blocked users listener error: \(error.localizedDescription)")
+            }
+            guard let docs = snapshot?.documents else { return }
+            onChange(docs.compactMap { BlockedUser.from($0.data()) })
+        }
+    }
+
+    /// Firestore rules use this document to refuse messages between the two people.
+    func blockUser(_ blockedId: String, name: String, by userId: String) async throws {
+        try await blockedUsers(of: userId).document(blockedId).setData([
+            "id": blockedId,
+            "name": name,
+            "blockedAt": Date().timeIntervalSince1970
+        ])
+    }
+
+    func unblockUser(_ blockedId: String, by userId: String) async throws {
+        try await blockedUsers(of: userId).document(blockedId).delete()
+    }
+
+    /// Reports can only be read in the Firebase console.
+    func submitReport(_ report: UserReport) async throws {
+        try await db.collection("reports").document(report.id).setData(report.dictionary)
+    }
+
     // MARK: - Chat
 
     func chatId(userA: String, userB: String) -> String {

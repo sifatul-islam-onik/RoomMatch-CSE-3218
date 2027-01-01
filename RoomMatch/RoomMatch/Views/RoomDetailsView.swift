@@ -5,7 +5,9 @@ import SwiftUI
 /// Everything the owner has stated about a room, with the gaps shown openly.
 struct RoomDetailsView: View {
     let room: Room
+    @EnvironmentObject var authViewModel: AuthViewModel
     @Environment(\.dismiss) var dismiss
+    @State private var showReport = false
 
     var body: some View {
         NavigationStack {
@@ -46,6 +48,20 @@ struct RoomDetailsView: View {
                 } footer: {
                     Text("These details come from the person who posted the room and have not been checked. Ask about anything not stated, and visit before you pay.")
                 }
+
+                if room.ownerId != authViewModel.currentUser?.id {
+                    Section {
+                        Button(role: .destructive) {
+                            showReport = true
+                        } label: {
+                            Label("Report this room", systemImage: "flag")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $showReport) {
+                ReportSheet(userId: room.ownerId, userName: room.ownerName, roomId: room.id)
+                    .environmentObject(authViewModel)
             }
             .navigationTitle(room.title)
             .navigationBarTitleDisplayMode(.inline)

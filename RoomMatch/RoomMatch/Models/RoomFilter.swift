@@ -16,9 +16,11 @@ struct RoomFilter {
     var userGender: String?
     /// This user's own rooms are always shown, so they can be managed.
     var currentUserId: String?
+    var blockedUserIds: Set<String> = []
 
     func matches(_ room: Room, now: Date = Date()) -> Bool {
         if let currentUserId, room.ownerId == currentUserId { return true }
+        guard !blockedUserIds.contains(room.ownerId) else { return false }
         guard room.isListed(now: now) else { return false }
         guard room.price >= minPrice else { return false }
         guard room.price <= maxPrice || maxPrice >= Self.priceLimit else { return false }
@@ -31,8 +33,8 @@ struct RoomFilter {
         return userGender == nil || room.ownerGender == userGender
     }
 
-    /// Clears what was chosen in the filter sheet. The gender rule is not optional, so it stays.
+    /// Clears what was chosen in the filter sheet. The rest is not optional, so it stays.
     mutating func reset() {
-        self = RoomFilter(userGender: userGender, currentUserId: currentUserId)
+        self = RoomFilter(userGender: userGender, currentUserId: currentUserId, blockedUserIds: blockedUserIds)
     }
 }
