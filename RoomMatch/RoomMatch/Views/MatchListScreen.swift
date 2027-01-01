@@ -188,6 +188,7 @@ struct MatchRowView: View {
                                     .shadow(color: .indigo.opacity(0.3), radius: 4, y: 2)
                             )
                     }
+                    .accessibilityLabel("Message \(match.user.name)")
                     .buttonStyle(.plain) // Important to keep it separate from the row button
                     .simultaneousGesture(TapGesture().onEnded { onChatTap() }) // Ensure tap registers
                 }

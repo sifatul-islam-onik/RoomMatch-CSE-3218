@@ -102,6 +102,7 @@ struct ChatScreen: View {
                     .foregroundColor(viewModel.newMessageText.isEmpty ? .gray : .indigo)
             }
             .disabled(viewModel.newMessageText.isEmpty)
+            .accessibilityLabel("Send")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)

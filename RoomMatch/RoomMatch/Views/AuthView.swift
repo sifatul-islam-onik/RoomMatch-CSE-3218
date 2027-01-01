@@ -118,6 +118,7 @@ struct AuthView: View {
                         .animation(.easeInOut(duration: 0.2), value: authViewModel.isAuthenticating)
                     }
                     .disabled(authViewModel.isAuthenticating)
+                    .accessibilityIdentifier("submitAuth")
                 }
                 .padding(24)
             }

@@ -11,8 +11,19 @@
 		8D2657042F7ADC9800B71328 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 8D2657032F7ADC9800B71328 /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		8D2658072F90A00000B71328 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8D2656BB2F7AC21A00B71328 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8D2656C22F7AC21A00B71328;
+			remoteInfo = RoomMatch;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		8D2656C32F7AC21A00B71328 /* RoomMatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RoomMatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D2658012F90A00000B71328 /* RoomMatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RoomMatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -34,6 +45,11 @@
 			path = RoomMatch;
 			sourceTree = "<group>";
 		};
+		8D2658022F90A00000B71328 /* RoomMatchUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RoomMatchUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -46,6 +62,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8D2658042F90A00000B71328 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -53,6 +76,7 @@
 			isa = PBXGroup;
 			children = (
 				8D2656C52F7AC21A00B71328 /* RoomMatch */,
+				8D2658022F90A00000B71328 /* RoomMatchUITests */,
 				8D2656C42F7AC21A00B71328 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -61,6 +85,7 @@
 			isa = PBXGroup;
 			children = (
 				8D2656C32F7AC21A00B71328 /* RoomMatch.app */,
+				8D2658012F90A00000B71328 /* RoomMatchUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -92,6 +117,27 @@
 			productReference = 8D2656C32F7AC21A00B71328 /* RoomMatch.app */;
 			productType = "com.apple.product-type.application";
 		};
+		8D2658062F90A00000B71328 /* RoomMatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8D26580B2F90A00000B71328 /* Build configuration list for PBXNativeTarget "RoomMatchUITests" */;
+			buildPhases = (
+				8D2658032F90A00000B71328 /* Sources */,
+				8D2658042F90A00000B71328 /* Frameworks */,
+				8D2658052F90A00000B71328 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8D2658082F90A00000B71328 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8D2658022F90A00000B71328 /* RoomMatchUITests */,
+			);
+			name = RoomMatchUITests;
+			productName = RoomMatchUITests;
+			productReference = 8D2658012F90A00000B71328 /* RoomMatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -104,6 +150,10 @@
 				TargetAttributes = {
 					8D2656C22F7AC21A00B71328 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					8D2658062F90A00000B71328 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 8D2656C22F7AC21A00B71328;
 					};
 				};
 			};
@@ -125,12 +175,20 @@
 			projectRoot = "";
 			targets = (
 				8D2656C22F7AC21A00B71328 /* RoomMatch */,
+				8D2658062F90A00000B71328 /* RoomMatchUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		8D2656C12F7AC21A00B71328 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D2658052F90A00000B71328 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -147,7 +205,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8D2658032F90A00000B71328 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8D2658082F90A00000B71328 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8D2656C22F7AC21A00B71328 /* RoomMatch */;
+			targetProxy = 8D2658072F90A00000B71328 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		8D2656CC2F7AC21D00B71328 /* Debug */ = {
@@ -347,6 +420,38 @@
 			};
 			name = Release;
 		};
+		8D2658092F90A00000B71328 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sifat.RoomMatch2UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = RoomMatch;
+			};
+			name = Debug;
+		};
+		8D26580A2F90A00000B71328 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = sifat.RoomMatch2UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = RoomMatch;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -364,6 +469,15 @@
 			buildConfigurations = (
 				8D2656CF2F7AC21D00B71328 /* Debug */,
 				8D2656D02F7AC21D00B71328 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8D26580B2F90A00000B71328 /* Build configuration list for PBXNativeTarget "RoomMatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8D2658092F90A00000B71328 /* Debug */,
+				8D26580A2F90A00000B71328 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

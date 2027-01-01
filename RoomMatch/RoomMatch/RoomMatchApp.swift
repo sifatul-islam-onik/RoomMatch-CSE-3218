@@ -7,6 +7,9 @@ struct RoomMatchApp: App {
 
     init() {
         FirebaseApp.configure()
+        #if DEBUG
+        EmulatorSupport.connectIfRequested()
+        #endif
         FirebaseService.shared.configureNetworkAwareness()
     }
 

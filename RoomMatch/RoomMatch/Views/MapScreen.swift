@@ -34,6 +34,9 @@ struct MapScreen: View {
                                     // Only the owner sees a hidden room, so show that it is one
                                     .opacity(room.isListed() ? 1 : 0.5)
                                     .onTapGesture { selectedRoom = room }
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel("\(room.title), \(room.price.taka) a month")
+                                    .accessibilityAddTraits(.isButton)
                             }
                         }
                     }
@@ -130,6 +133,7 @@ struct MapScreen: View {
                                         .clipShape(Circle())
                                         .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
                                 }
+                                .accessibilityLabel("Remove pin")
                                 .transition(.scale.combined(with: .opacity))
                             }
 
@@ -152,6 +156,7 @@ struct MapScreen: View {
                                     .clipShape(Circle())
                                     .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
                             }
+                            .accessibilityLabel("Go to my location")
                         }
                         .padding(.trailing, 20)
                         .padding(.bottom, 40)
@@ -369,6 +374,7 @@ struct RoomDetailCard: View {
                         .foregroundColor(.secondary)
                         .font(.title3)
                 }
+                .accessibilityLabel("Close")
             }
 
             HStack {
