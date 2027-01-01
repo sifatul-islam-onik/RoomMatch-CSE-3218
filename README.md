@@ -20,7 +20,7 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 - Gender-aware room filtering and roommate matching.
 - Match engine with compatibility score and category breakdown.
 - Real-time chat with unread counters backed by Firestore listeners.
-- Block and report people, and report rooms. Blocking is enforced by `firestore.rules`, so publish the rules for it to work.
+- Block and report people, and report rooms. Blocked people disappear from your map, matches and messages. Once `firestore.rules` is published, the database also refuses messages between you.
 - Reminders in chat to visit before paying.
 - User profiles with editable lifestyle preferences and optional avatar upload.
 - Network-aware Firestore connectivity handling for smoother offline/online behavior.

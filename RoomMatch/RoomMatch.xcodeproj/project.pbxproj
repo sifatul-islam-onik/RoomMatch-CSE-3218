@@ -286,8 +286,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RoomMatch/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "RoomMatch uses your  location";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RoomMatch needds your location";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "RoomMatch uses your location to show nearby rooms and match suggestions.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RoomMatch uses your location to show nearby rooms and match suggestions.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -323,8 +323,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RoomMatch/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "RoomMatch uses your  location";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RoomMatch needds your location";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "RoomMatch uses your location to show nearby rooms and match suggestions.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "RoomMatch uses your location to show nearby rooms and match suggestions.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

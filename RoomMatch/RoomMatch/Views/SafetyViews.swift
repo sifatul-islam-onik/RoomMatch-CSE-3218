@@ -59,7 +59,7 @@ struct SafetyActions: ViewModifier {
                 }
                 Button("Cancel", role: .cancel) { }
             } message: {
-                Text("You won't be able to message each other, and you won't see them or their rooms in RoomMatch. They aren't told.")
+                Text("They will disappear from your map, matches and messages. They aren't told.")
             }
             .alert("That didn't work", isPresented: $showError) {
                 Button("OK", role: .cancel) { }
