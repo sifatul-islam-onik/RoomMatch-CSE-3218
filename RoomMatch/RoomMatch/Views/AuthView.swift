@@ -7,10 +7,8 @@ struct AuthView: View {
     @State private var password = ""
     @State private var name = ""
     @State private var age = ""
-    @State private var gender = "Male"
+    @State private var gender = ""
     @State private var isSendingReset = false
-
-    let genders = ["Male", "Female"]
 
     var body: some View {
         ScrollView {
@@ -53,14 +51,7 @@ struct AuthView: View {
                         if !isLogin {
                             RMTextField(label: "Full Name", text: $name, icon: "person")
                             RMTextField(label: "Age", text: $age, icon: "calendar", keyboard: .numberPad)
-                            Picker("Gender", selection: $gender) {
-                                ForEach(genders, id: \.self) { Text($0) }
-                            }
-                            .pickerStyle(.menu)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 10)
-                            .background(Color(.systemGray6))
-                            .cornerRadius(12)
+                            GenderField(gender: $gender)
                         }
 
                         RMTextField(label: "Email", text: $email, icon: "envelope", keyboard: .emailAddress)
@@ -130,7 +121,7 @@ struct AuthView: View {
         if isLogin {
             await authViewModel.signIn(email: email, password: password)
         } else {
-            guard let ageInt = Int(age), !name.isEmpty else {
+            guard let ageInt = Int(age), !name.isEmpty, !gender.isEmpty else {
                 authViewModel.errorMessage = "Please fill in all fields"
                 return
             }
@@ -162,6 +153,34 @@ private struct AuthButtonLoadingDots: View {
         .onAppear { animate = true }
         .onDisappear { animate = false }
         .frame(width: 26, height: 12)
+    }
+}
+
+/// Starts empty: people are matched by gender, so a wrong default would matter.
+struct GenderField: View {
+    @Binding var gender: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "person.2")
+                .foregroundColor(.secondary)
+                .frame(width: 20)
+            Text("Gender")
+                .foregroundColor(.secondary)
+            Spacer()
+            Picker("Gender", selection: $gender) {
+                if gender.isEmpty { Text("Select").tag("") }
+                ForEach(["Male", "Female"], id: \.self) { Text($0).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .accessibilityIdentifier("genderPicker")
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 4)
+        .padding(.vertical, 8)
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
     }
 }
 

@@ -45,9 +45,7 @@ struct CompleteProfileView: View {
     @EnvironmentObject var authViewModel: AuthViewModel
     @State private var name = ""
     @State private var age = ""
-    @State private var gender = "Male"
-
-    let genders = ["Male", "Female"]
+    @State private var gender = ""
 
     var body: some View {
         NavigationStack {
@@ -69,14 +67,7 @@ struct CompleteProfileView: View {
                     VStack(spacing: 16) {
                         RMTextField(label: "Full Name", text: $name, icon: "person")
                         RMTextField(label: "Age", text: $age, icon: "calendar", keyboard: .numberPad)
-                        Picker("Gender", selection: $gender) {
-                            ForEach(genders, id: \.self) { Text($0) }
-                        }
-                        .pickerStyle(.menu)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
-                        .background(Color(.systemGray6))
-                        .cornerRadius(12)
+                        GenderField(gender: $gender)
                     }
 
                     if let err = authViewModel.errorMessage {
@@ -88,7 +79,7 @@ struct CompleteProfileView: View {
 
                     Button {
                         Task {
-                            guard let ageInt = Int(age), !name.isEmpty else {
+                            guard let ageInt = Int(age), !name.isEmpty, !gender.isEmpty else {
                                 authViewModel.errorMessage = "Please fill in all fields"
                                 return
                             }
@@ -103,7 +94,7 @@ struct CompleteProfileView: View {
                             .background(Color.indigo)
                             .cornerRadius(14)
                     }
-                    .disabled(name.isEmpty || age.isEmpty)
+                    .disabled(name.isEmpty || age.isEmpty || gender.isEmpty)
 
                     Button(role: .destructive) {
                         authViewModel.signOut()

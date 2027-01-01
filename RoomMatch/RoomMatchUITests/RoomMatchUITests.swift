@@ -80,6 +80,8 @@ final class RoomMatchUITests: XCTestCase {
 
     private func snap(_ name: String) {
         sleep(1)
+        dismissSystemPrompts(XCUIApplication())
+        sleep(1)
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -225,6 +227,8 @@ final class RoomMatchUITests: XCTestCase {
         app.segmentedControls.buttons["Register"].tap()
         fill(app.textFields["Full Name"], "Mim Chowdhury")
         fill(app.textFields["Age"], "21")
+        app.buttons["genderPicker"].tap()
+        app.buttons["Female"].tap()
         fill(app.textFields["Email"], "mim@example.com")
         fill(app.secureTextFields["Password"], password + "\n")
         if app.buttons["submitAuth"].exists { app.buttons["submitAuth"].tap() }
@@ -241,7 +245,8 @@ final class RoomMatchUITests: XCTestCase {
         snap("15-edit-profile")
         app.buttons["Save"].tap()
         expectGone(app.buttons["Save"], "The profile was not saved")
-        XCTAssertFalse(text("Not set", in: app).exists, "The budget was not saved")
+        expectGone(text("Not set", in: app), "The budget was not saved")
+        expect(text("21 • Female", in: app), "The chosen gender was not saved")
     }
 
     func test6_wrongPassword() {
