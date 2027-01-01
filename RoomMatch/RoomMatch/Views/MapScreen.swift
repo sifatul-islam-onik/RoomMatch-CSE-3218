@@ -6,7 +6,12 @@ struct MapScreen: View {
     @StateObject private var viewModel = MapViewModel()
     @StateObject private var locationManager = LocationManager.shared
     @ObservedObject var blockStore = BlockStore.shared
-    @State private var position: MapCameraPosition = .automatic
+    @State private var position: MapCameraPosition = .region(MKCoordinateRegion(
+        center: .dhaka,
+        span: MKCoordinateSpan(latitudeDelta: 0.1, longitudeDelta: 0.1)
+    ))
+    /// True once the map shows a place that matters to the user, so it isn't moved again
+    @State private var hasCentered = false
     @State private var showFilter = false
     @State private var selectedRoom: Room?
 
@@ -48,6 +53,18 @@ struct MapScreen: View {
                     .onMapCameraChange(frequency: .continuous) { context in
                         // Persist the position so it doesn't reset on tab switch
                         locationManager.lastMapPosition = .camera(context.camera)
+                        if !hasCentered, position.positionedByUser { hasCentered = true }
+                    }
+                    .onChange(of: locationManager.userLocation) { _, location in
+                        // The location often arrives after the map has opened
+                        guard let location, !hasCentered, locationManager.searchCenter == nil else { return }
+                        hasCentered = true
+                        withAnimation {
+                            position = .region(MKCoordinateRegion(
+                                center: location,
+                                span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
+                            ))
+                        }
                     }
                 }
                 .ignoresSafeArea(edges: .bottom)
@@ -83,6 +100,7 @@ struct MapScreen: View {
                             span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
                         ))
                         position = newPos
+                        hasCentered = true
                         locationManager.lastMapPosition = newPos
                     } 
                     // Priority 3: Fallback to current location
@@ -92,6 +110,7 @@ struct MapScreen: View {
                             span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02)
                         ))
                         position = newPos
+                        hasCentered = true
                         locationManager.lastMapPosition = newPos
                     }
                 }

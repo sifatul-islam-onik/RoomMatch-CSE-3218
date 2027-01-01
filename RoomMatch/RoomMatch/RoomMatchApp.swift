@@ -10,7 +10,6 @@ struct RoomMatchApp: App {
         #if DEBUG
         EmulatorSupport.connectIfRequested()
         #endif
-        FirebaseService.shared.configureNetworkAwareness()
     }
 
     var body: some Scene {

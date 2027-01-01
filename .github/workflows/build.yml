@@ -1,7 +1,7 @@
 name: Build
 
-# macOS minutes are limited on private repos, so a push only builds when its
-# latest commit message contains [build]. Pull requests to main always build.
+# Pull requests to main always build. To keep the Mac runners free for those, a
+# push only builds when its latest commit message contains [build].
 on:
   push:
   pull_request:

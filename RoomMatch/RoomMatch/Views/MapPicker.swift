@@ -3,9 +3,6 @@ import MapKit
 
 // MARK: - MapPicker
 struct MapPicker: View {
-    /// Dhaka, used until the user's own location is known
-    private static let fallbackCenter = CLLocationCoordinate2D(latitude: 23.8103, longitude: 90.4125)
-
     @Binding var selection: CLLocationCoordinate2D?
     @State private var position: MapCameraPosition
     @State private var hasCentered = false
@@ -25,7 +22,7 @@ struct MapPicker: View {
         self._selection = selection
         self.initialZoomDelta = initialZoomDelta
         self.focusZoomDelta = focusZoomDelta
-        let initialCoord = selection.wrappedValue ?? Self.fallbackCenter
+        let initialCoord = selection.wrappedValue ?? .dhaka
         _position = State(initialValue: .region(MKCoordinateRegion(
             center: initialCoord,
             span: MKCoordinateSpan(latitudeDelta: initialZoomDelta, longitudeDelta: initialZoomDelta)
@@ -159,6 +156,9 @@ struct MapPicker: View {
 
 // MARK: - CLLocationCoordinate2D Equatable
 extension CLLocationCoordinate2D: @retroactive Equatable {
+    /// Where maps start until the user's own location is known
+    static let dhaka = CLLocationCoordinate2D(latitude: 23.8103, longitude: 90.4125)
+
     public static func == (lhs: CLLocationCoordinate2D, rhs: CLLocationCoordinate2D) -> Bool {
         lhs.latitude == rhs.latitude && lhs.longitude == rhs.longitude
     }

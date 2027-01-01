@@ -56,7 +56,7 @@ final class AuthViewModel: ObservableObject {
                 needsProfileSetup = true
             }
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
         isLoading = false
     }
@@ -75,7 +75,7 @@ final class AuthViewModel: ObservableObject {
             let uid = try await FirebaseService.shared.signIn(email: trimmedEmail, password: trimmedPassword)
             await loadUser(uid: uid)
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
     }
 
@@ -97,7 +97,7 @@ final class AuthViewModel: ObservableObject {
             currentUser = newUser
             needsProfileSetup = false
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
     }
 
@@ -115,7 +115,7 @@ final class AuthViewModel: ObservableObject {
         } catch {
             // Don't reveal whether an email is registered
             guard (error as NSError).code == AuthErrorCode.userNotFound.rawValue else {
-                errorMessage = error.localizedDescription
+                errorMessage = error.userMessage
                 return
             }
         }
@@ -134,7 +134,7 @@ final class AuthViewModel: ObservableObject {
             needsProfileSetup = false
             pendingUID = nil
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
     }
 
@@ -146,7 +146,7 @@ final class AuthViewModel: ObservableObject {
             needsProfileSetup = false
             pendingUID = nil
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
         }
     }
 
@@ -176,7 +176,7 @@ final class AuthViewModel: ObservableObject {
             try await FirebaseService.shared.saveUser(user)
             currentUser = user
         } catch {
-            errorMessage = error.localizedDescription
+            errorMessage = error.userMessage
             return
         }
         do {

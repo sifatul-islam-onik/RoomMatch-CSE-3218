@@ -52,7 +52,14 @@ final class RoomMatchUITests: XCTestCase {
     }
 
     private func open(_ tab: String, in app: XCUIApplication) {
-        app.tabBars.buttons[tab].tap()
+        let button = app.tabBars.buttons[tab]
+        // A system prompt can cover the screen and swallow the first tap
+        for _ in 0..<5 where !button.isSelected {
+            dismissSystemPrompts(app)
+            button.tap()
+            sleep(1)
+        }
+        XCTAssertTrue(button.isSelected, "Could not open \(tab)")
     }
 
     private func text(_ part: String, in app: XCUIApplication) -> XCUIElement {
@@ -223,6 +230,8 @@ final class RoomMatchUITests: XCTestCase {
         if app.buttons["submitAuth"].exists { app.buttons["submitAuth"].tap() }
         waitForMainScreen(app)
 
+        sleep(6) // map tiles
+        snap("16-new-user-map")
         open("Profile", in: app)
         expect(text("Mim Chowdhury", in: app), "The new profile did not load")
         app.buttons["Edit"].tap()
@@ -233,6 +242,15 @@ final class RoomMatchUITests: XCTestCase {
         app.buttons["Save"].tap()
         expectGone(app.buttons["Save"], "The profile was not saved")
         XCTAssertFalse(text("Not set", in: app).exists, "The budget was not saved")
+    }
+
+    func test6_wrongPassword() {
+        let app = launch()
+        fill(app.textFields["Email"], "nadia@example.com")
+        fill(app.secureTextFields["Password"], "not-the-password\n")
+        if app.buttons["submitAuth"].exists { app.buttons["submitAuth"].tap() }
+        expect(text("Wrong email or password", in: app), "A wrong password is not explained")
+        XCTAssertFalse(app.tabBars.buttons["Explore"].exists, "A wrong password was accepted")
     }
 
     private func choose(_ option: String, from picker: String, in app: XCUIApplication) {

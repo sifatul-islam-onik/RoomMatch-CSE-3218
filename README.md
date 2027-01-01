@@ -23,7 +23,6 @@ Finding a roommate is often random, location-biased, and hard to coordinate. Roo
 - Block and report people, and report rooms. Blocked people disappear from your map, matches and messages. Once `firestore.rules` is published, the database also refuses messages between you.
 - Reminders in chat to visit before paying.
 - User profiles with editable lifestyle preferences and optional avatar upload.
-- Network-aware Firestore connectivity handling for smoother offline/online behavior.
 
 ## Visual Walkthrough
 
@@ -56,7 +55,6 @@ Expected screenshot paths:
 - Firebase Auth (authentication)
 - Firebase Firestore (rooms, users, chat, conversations)
 - ImageKit API (room/profile image upload and deletion)
-- NWPathMonitor (network-state-aware Firestore toggling)
 
 ## Project Structure
 
@@ -66,10 +64,14 @@ RoomMatch-CSE-3218/
   README.md
   firebase.json
   firestore.rules
+  docs/screenshots/
+  scripts/
+    seed_emulator.py
   RoomMatch/
     Package.swift
     Secrets.example.xcconfig
     Tests/
+    RoomMatchUITests/
     RoomMatch/
       Models/
       Services/
@@ -163,6 +165,10 @@ swift test --package-path RoomMatch
 ```
 
 GitHub runs the tests and builds the app for pull requests to `main`, and for any push whose latest commit message contains `[build]`.
+
+### UI tests
+
+The UI tests click through the real app in a simulator: signing in, registering, browsing, chatting, posting a room, reporting and blocking. They use local Firebase emulators with made-up people and the rules in `firestore.rules`, and never touch the live project. GitHub runs them for pull requests to `main` and for pushes whose latest commit message contains `[ui]`, and keeps the screenshots for a week. The steps are in `.github/workflows/ui-tests.yml`.
 
 ## Notes
 

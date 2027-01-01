@@ -78,6 +78,7 @@ jobs:
         run: |
           mkdir -p screenshots
           xcrun xcresulttool export attachments --path results.xcresult --output-path screenshots || true
+          cp firestore-debug.log screenshots/ 2>/dev/null || true
 
       - name: Show errors
         if: failure()
